@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Catan.Core/Catan.Core.csproj" />
+  <Project Path="Catan.Tests/Catan.Tests.csproj" />
+  <Project Path="Catan.Wpf/Catan.Wpf.csproj" />
+</Solution>
