@@ -2,8 +2,18 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Catan.Wpf"
-             StartupUri="MainWindow.xaml">
+             StartupUri="Views/MainWindow.xaml"
+             ThemeMode="Dark">
     <Application.Resources>
-         
+        <!-- Grundfarben für das dunkle Catan-Theme -->
+        <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0F172A"/>
+        <SolidColorBrush x:Key="BarBackgroundBrush" Color="#1E293B"/>
+        <SolidColorBrush x:Key="CardBackgroundBrush" Color="#273449"/>
+        <SolidColorBrush x:Key="OceanBackgroundBrush" Color="#16324F"/>
+        <SolidColorBrush x:Key="BorderLineBrush" Color="#334155"/>
+
+        <!-- Textfarben -->
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#F8FAFC"/>
+        <SolidColorBrush x:Key="MutedTextBrush" Color="#94A3B8"/>
     </Application.Resources>
 </Application>

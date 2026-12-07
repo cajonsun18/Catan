@@ -1,0 +1,68 @@
+﻿<UserControl x:Class="Catan.Wpf.Controls.PlayerCardUserControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Catan.Wpf.Controls"
+             mc:Ignorable="d" 
+             d:DesignWidth="320">
+    <Border Background="{StaticResource BarBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,8">
+        <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="12" Height="12" Margin="0,0,4,0" Fill="Crimson" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Name}" Margin="0,0,4,0" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
+                    <TextBlock Text="Am Zug" Margin="0,0,4,0" FontWeight="SemiBold" Foreground="{StaticResource MutedTextBrush}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding VictoryPoints, StringFormat='{}{0} SP'}" d:Text="3 SP" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
+                </StackPanel>
+            </Grid>
+
+            <UniformGrid Columns="5" Margin="0,6,0,6">
+                <Border Padding="4">
+                    <TextBlock Text="{Binding Wood, StringFormat='H: {0}'}" d:Text="Holz: 0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="{StaticResource PrimaryTextBrush}"/>
+                </Border>
+                <Border Padding="4">
+                    <TextBlock Text="{Binding Brick, StringFormat='B: {0}'}" d:Text="Lehm: 0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="{StaticResource PrimaryTextBrush}"/>
+                </Border>
+                <Border Padding="4">
+                    <TextBlock Text="{Binding Wool, StringFormat='W: {0}'}" d:Text="Wolle: 0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="{StaticResource PrimaryTextBrush}"/>
+                </Border>
+                <Border Padding="4">
+                    <TextBlock Text="{Binding Grain, StringFormat='G: {0}'}" d:Text="Getr.: 0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="{StaticResource PrimaryTextBrush}"/>
+                </Border>
+                <Border Padding="4">
+                    <TextBlock Text="{Binding Ore, StringFormat='O: {0}'}" d:Text="Erz: 0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="{StaticResource PrimaryTextBrush}"/>
+                </Border>
+            </UniformGrid>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="Bauvorrat" TextAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource MutedTextBrush}"/>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Padding="4">
+                        <TextBlock Text="{Binding RemainingRoads, StringFormat='Straße: {0}'}" d:Text="Straße: 0" FontWeight="Normal" Foreground="{StaticResource PrimaryTextBrush}"/>
+                    </Border>
+                    <Border Padding="4">
+                        <TextBlock Text="{Binding RemainingSettlements, StringFormat='Siedlung: {0}'}" d:Text="Siedlung: 0" FontWeight="Normal" Foreground="{StaticResource PrimaryTextBrush}"/>
+                    </Border>
+                    <Border Padding="4">
+                        <TextBlock Text="{Binding RemainingCities, StringFormat='Stadt: {0}'}" d:Text="Stadt: 0" FontWeight="Normal" Foreground="{StaticResource PrimaryTextBrush}"/>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

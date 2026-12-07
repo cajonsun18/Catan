@@ -1,0 +1,146 @@
+﻿<Window x:Class="Catan.Wpf.Views.GameWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Catan.Wpf.Views"
+        xmlns:controls="clr-namespace:Catan.Wpf.Controls"
+        mc:Ignorable="d"
+        Title="Die Siedler von Catan" WindowState="Maximized" ResizeMode="NoResize">
+    <Grid Background="{StaticResource AppBackgroundBrush}">
+        <!-- Definiert wie groß die einzelnen Rows des Grids werden sollen. Man gibt so viele RowDefinition an, wie man
+     an Row Elementen hat -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="12" Height="12" Margin="0,0,4,0" Fill="Crimson" VerticalAlignment="Center"/>
+                    <TextBlock Text="Max ist am Zug"  Margin="0,0,4,0" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
+                    <TextBlock Text="•"  Margin="0,0,4,0" FontWeight="SemiBold" Foreground="{StaticResource MutedTextBrush}"/>
+                    <TextBlock Text="Hauptphase: Bauen, Handeln oder Zug beenden"  Margin="0,0,4,0" FontWeight="Normal" Foreground="{StaticResource MutedTextBrush}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="{StaticResource BarBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="4" Padding="10,4">
+                        <TextBlock Text="Ziel: 10 SP" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
+                    </Border>
+                    <Button Content="Menü" Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource MutedTextBrush}" Padding="12,4" Margin="8,0,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        
+
+        <Grid Grid.Row="1" Margin="8,0,8,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="450"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="{StaticResource OceanBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,4,0">
+                <TextBlock Text="Spielbrett" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="22" FontWeight="Bold"/>
+            </Border>
+
+            <Border Grid.Column="1" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="4,0,0,0">
+                <StackPanel Orientation="Vertical">
+                    <ItemsControl ItemsSource="{Binding Players}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <controls:PlayerCardUserControl/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="8,0,8,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="34" Height="34" Background="{StaticResource BarBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="4" Padding="10,4" Margin="0,0,6,0">
+                        <TextBlock Text="-" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
+                    </Border>
+
+                    <Border Width="34" Height="34" Background="{StaticResource BarBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="4" Padding="10,4" Margin="0,0,6,0">
+                        <TextBlock Text="-" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
+                    </Border>
+
+                    <Button Content="Würfeln" FontWeight="SemiBold" Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="12,4" Margin="0,0,6,0"/>
+                </StackPanel>
+
+                
+                
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment ="Center">
+
+                    <Button Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="10,4" Margin="0,0,4,0">
+                        <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+                            <TextBlock Text="Straße" TextAlignment="Center" FontWeight="SemiBold"/>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Padding="4">
+                                    <TextBlock Text="H: 1" HorizontalAlignment="Center" FontWeight="Normal"/>
+                                </Border>
+                                <Border Padding="4">
+                                    <TextBlock Text="L: 1" HorizontalAlignment="Center" FontWeight="Normal"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="10,4" Margin="0,0,4,0">
+                        <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+                            <TextBlock Text="Siedlung" TextAlignment="Center" FontWeight="SemiBold"/>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Padding="4">
+                                    <TextBlock Text="H: 1" HorizontalAlignment="Center" FontWeight="Normal"/>
+                                </Border>
+                                <Border Padding="4">
+                                    <TextBlock Text="L: 1" HorizontalAlignment="Center" FontWeight="Normal"/>
+                                </Border>
+                                <Border Padding="4">
+                                    <TextBlock Text="S: 1" HorizontalAlignment="Center" FontWeight="Normal"/>
+                                </Border>
+                                <Border Padding="4">
+                                    <TextBlock Text="G: 1" HorizontalAlignment="Center" FontWeight="Normal"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" IsEnabled="False" Padding="10,4" Margin="0,0,4,0">
+                        <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+                            <TextBlock Text="Stadt" TextAlignment="Center" FontWeight="SemiBold"/>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Padding="4">
+                                    <TextBlock Text="E: 3" HorizontalAlignment="Center" FontWeight="Normal"/>
+                                </Border>
+                                <Border Padding="4">
+                                    <TextBlock Text="G: 2" HorizontalAlignment="Center" FontWeight="Normal"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Content="Handeln" Command="{Binding AddResourcesCommand}" Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="12,4" Margin="0,0,4,0"/>
+                </StackPanel>
+
+                <Button Grid.Column="2" Content="Zug beenden" Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="12,4" Margin="0,0,4,0"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
