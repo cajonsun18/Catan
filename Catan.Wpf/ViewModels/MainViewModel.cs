@@ -84,7 +84,7 @@ namespace Catan.Wpf.ViewModels
 
             GameEngine gameEngine = new GameEngine(player, SelectedVictoryPoints);
 
-            // Hier später z. B. prüfen, ob Namen/Farben gültig sind
+            // Hier später z.B. prüfen, ob Namen/Farben gültig sind
             GameStarted?.Invoke(gameEngine);
         }
 

@@ -15,8 +15,8 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Ellipse Width="12" Height="12" Margin="0,0,4,0" Fill="Crimson" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding Name}" Margin="0,0,4,0" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
+                    <Ellipse Width="12" Height="12" Margin="0,0,4,0" Fill="{Binding Color, Converter={StaticResource PlayerColorToBrush}}" d:Fill="Crimson" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Name}" d:Text="Max" Margin="0,0,4,0" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
                     <TextBlock Text="Am Zug" Margin="0,0,4,0" FontWeight="SemiBold" Foreground="{StaticResource MutedTextBrush}"/>
                 </StackPanel>
 
@@ -30,7 +30,7 @@
                     <TextBlock Text="{Binding Wood, StringFormat='H: {0}'}" d:Text="Holz: 0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="{StaticResource PrimaryTextBrush}"/>
                 </Border>
                 <Border Padding="4">
-                    <TextBlock Text="{Binding Brick, StringFormat='B: {0}'}" d:Text="Lehm: 0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="{StaticResource PrimaryTextBrush}"/>
+                    <TextBlock Text="{Binding Brick, StringFormat='L: {0}'}" d:Text="Lehm: 0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="{StaticResource PrimaryTextBrush}"/>
                 </Border>
                 <Border Padding="4">
                     <TextBlock Text="{Binding Wool, StringFormat='W: {0}'}" d:Text="Wolle: 0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="{StaticResource PrimaryTextBrush}"/>
@@ -39,7 +39,7 @@
                     <TextBlock Text="{Binding Grain, StringFormat='G: {0}'}" d:Text="Getr.: 0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="{StaticResource PrimaryTextBrush}"/>
                 </Border>
                 <Border Padding="4">
-                    <TextBlock Text="{Binding Ore, StringFormat='O: {0}'}" d:Text="Erz: 0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="{StaticResource PrimaryTextBrush}"/>
+                    <TextBlock Text="{Binding Ore, StringFormat='E: {0}'}" d:Text="Erz: 0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="{StaticResource PrimaryTextBrush}"/>
                 </Border>
             </UniformGrid>
 

@@ -5,8 +5,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Catan.Wpf.Controls"
              mc:Ignorable="d">
-    <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="10" Margin="6">
-        <StackPanel Width="180">
+    <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="6">
+        <StackPanel Width="140">
             <!-- Platzhalter für späteres Avatar-Bild -->
             <TextBlock Text="Spielername:" Margin="0,0,0,4"/>
             <TextBox x:Name="tBPlayerName" 
@@ -15,8 +15,17 @@
                      Margin="0,0,0,8"/>
 
             <TextBlock Text="Farbe:" Margin="0,0,0,4"/>
-            <ComboBox ItemsSource="{Binding AvailableColors}"
-                  SelectedItem="{Binding SelectedColor}"/>
+            <!-- <ComboBox ItemsSource="{Binding AvailableColors}" ItemTemplate="{Binding SelectedColor, Converter={StaticResource PlayerColorToBrush}} " SelectedItem="{Binding SelectedColor}"> -->
+            <ComboBox ItemsSource="{Binding AvailableColors}" SelectedItem="{Binding SelectedColor}">
+                    <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="12" Height="12" Margin="0,0,4,0" Fill="{Binding Converter={StaticResource PlayerColorToBrush}}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding}" d:Text="Max" Margin="0,0,4,0" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
         </StackPanel>
     </Border>
 </UserControl>

@@ -12,6 +12,9 @@ namespace Catan.Wpf.ViewModels
         private string name;
 
         [ObservableProperty]
+        private PlayerColor color;
+
+        [ObservableProperty]
         private int victoryPoints;
 
         [ObservableProperty]
@@ -35,6 +38,8 @@ namespace Catan.Wpf.ViewModels
         {
             this.player = player;
             name = player.Name;
+            color = player.Color;
+            System.Diagnostics.Debug.WriteLine("PlayerColor: " + color);
             Refresh();
         }
 

@@ -14,7 +14,7 @@
         <ViewModels:MainViewModel/>
     </Window.DataContext>
 
-    <Grid Margin="20">
+    <Grid Margin="20" Background="{StaticResource AppBackgroundBrush}">
 
         <!-- Definiert wie groß die einzelnen Rows des Grids werden sollen. Man gibt so viele RowDefinition an, wie man
              an Row Elementen hat -->
@@ -31,7 +31,7 @@
              Dadurch wird aus der Grid.RowDefinitions auch automatisch die Height/Width zugewiesen.
              Je nachdem welche man definiert hat. -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
-            <TextBlock Text="Anzahl Spieler:" VerticalAlignment="Center" Margin="0,0,8,0" Width="160" Height="22"/>
+            <TextBlock Text="Anzahl Spieler:" VerticalAlignment="Center" Margin="0,0,8,0" Width="200" Height="22"/>
             <ComboBox Width="80"
                 ItemsSource="{Binding PlayerCounts}"
                 SelectedItem="{Binding SelectedPlayerCount}" Height="22"/>
@@ -53,14 +53,14 @@
 
             <!-- Auswahl der notwendigen Siegespunkte zum Gewinnen -->
         <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,16">
-            <TextBlock Text="Siegespunkte zum Gewinnen" VerticalAlignment="Center" Margin="0,0,8,0" Width="160" Height="22"/>
+            <TextBlock Text="Siegespunkte zum Gewinnen" VerticalAlignment="Center" TextAlignment="Center" Margin="0,0,8,0" Width="200" Height="22"/>
             <ComboBox Width="80"
                             ItemsSource="{Binding VictoryPointOptions}"
                             SelectedItem="{Binding SelectedVictoryPoints}" Height="22"/>
         </StackPanel>
 
         <!-- Button zum Starten des Spiels -->
-        <Button Grid.Row="3" x:Name="btnStartGame" Content="Spiel starten" Height="27" Width="140" Command="{Binding StartGameCommand}"/>
+        <Button Grid.Row="3" x:Name="btnStartGame" Content="Spiel starten" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,8" Height="30" Width="140" Command="{Binding StartGameCommand}"/>
 
     </Grid>
 </Window>

@@ -16,6 +16,11 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <!-- Obere Statusleiste -->
+        <!-- Gibt folgendes an:
+             - Welcher Spieler am Zug ist und in welcher Phase er sich befindet 
+             - Wie viele Siegespunkte notwendig sind, um zu gewinnen
+             - Menübutton für Einstellungen etc. -->
         <Border Grid.Row="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="8">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -23,6 +28,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
+                <!-- Aktueller Spieler + aktuelle Phase -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse Width="12" Height="12" Margin="0,0,4,0" Fill="Crimson" VerticalAlignment="Center"/>
                     <TextBlock Text="Max ist am Zug"  Margin="0,0,4,0" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
@@ -30,6 +36,7 @@
                     <TextBlock Text="Hauptphase: Bauen, Handeln oder Zug beenden"  Margin="0,0,4,0" FontWeight="Normal" Foreground="{StaticResource MutedTextBrush}"/>
                 </StackPanel>
 
+                <!-- Notwendige Siegespunkte + Menübutton -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Background="{StaticResource BarBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="4" Padding="10,4">
                         <TextBlock Text="Ziel: 10 SP" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
@@ -39,8 +46,8 @@
             </Grid>
         </Border>
 
-        
 
+        <!-- Spielfeld + Rechte Seitenleiste -->
         <Grid Grid.Row="1" Margin="8,0,8,8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
@@ -53,6 +60,8 @@
 
             <Border Grid.Column="1" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="4,0,0,0">
                 <StackPanel Orientation="Vertical">
+                    <controls:ResourceSupplyUserControl DataContext="{Binding ResourceSupply}"/>
+                    
                     <ItemsControl ItemsSource="{Binding Players}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -64,6 +73,8 @@
             </Border>
         </Grid>
 
+
+        <!-- Untere Statusleiste -->
         <Border Grid.Row="2" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="8,0,8,8">
             <Grid>
                 <Grid.ColumnDefinitions>

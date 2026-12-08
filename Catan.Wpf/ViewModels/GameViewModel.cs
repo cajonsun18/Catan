@@ -10,14 +10,16 @@ namespace Catan.Wpf.ViewModels
     public partial class GameViewModel: ObservableObject
     {
         public GameEngine GameEngine { get; set; }
-        //public List<Player> Players { get; }
+
+        public ResourceSupplyViewModel ResourceSupply { get; set; }
         public ObservableCollection<PlayerCardViewModel> Players { get; set; } = [];
 
         public GameViewModel(GameEngine gameEngine)
         {
             GameEngine = gameEngine;
+            ResourceSupply = new ResourceSupplyViewModel(GameEngine.ResourceSupply);
 
-            GameEngine.StateChanged += RefreshAllPlayerCards;
+            GameEngine.StateChanged += RefreshResourceSupplyAndPlayerCards;
             UpdatePlayerCount();
         }
 
@@ -42,8 +44,11 @@ namespace Catan.Wpf.ViewModels
             }
         }
 
-        private void RefreshAllPlayerCards()
+        // Refreshed alle PlayerCardUserControls
+        private void RefreshResourceSupplyAndPlayerCards()
         {
+            ResourceSupply.Refresh();
+
             foreach (var player in Players)
             {
                 player.Refresh();

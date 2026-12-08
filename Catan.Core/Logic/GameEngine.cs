@@ -9,19 +9,25 @@ namespace Catan.Core.Logic
 
         public Dictionary<int, Player> Players { get; set; } = new Dictionary<int, Player>();
         public int SelectedVictoryPoints { get; set; }
+        public ResourceSupply ResourceSupply { get;}
 
         public GameEngine(Dictionary<int, Player> players, int selectedVictoryPoints)
         {
             Players = players;
             SelectedVictoryPoints = selectedVictoryPoints;
+
+            ResourceSupply = new ResourceSupply();
         }
 
         public void AddResources(int playerId, ResourceType resource, int amount)
         {
             if (Players.ContainsKey(playerId))
             {
-                Players[playerId].Resources[resource] += amount;
-                StateChanged?.Invoke();
+                if(ResourceSupply.pickResources(resource, amount))
+                {
+                    Players[playerId].Resources[resource] += amount;
+                    StateChanged?.Invoke();
+                }
             }
         }
     }
