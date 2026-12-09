@@ -89,14 +89,14 @@
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Width="34" Height="34" Background="{StaticResource BarBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="4" Padding="10,4" Margin="0,0,6,0">
-                        <TextBlock Text="-" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
+                        <TextBlock Text="{Binding CurrentNumberDiceOne}" d:Text="-" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
                     </Border>
 
                     <Border Width="34" Height="34" Background="{StaticResource BarBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="4" Padding="10,4" Margin="0,0,6,0">
-                        <TextBlock Text="-" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
+                        <TextBlock Text="{Binding CurrentNumberDiceTwo}" d:Text="-" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
                     </Border>
 
-                    <Button Content="Würfeln" FontWeight="SemiBold" Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="12,4" Margin="0,0,6,0"/>
+                    <Button Content="Würfeln" Command="{Binding RollDiceCommand}" FontWeight="SemiBold" Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="12,4" Margin="0,0,6,0"/>
                 </StackPanel>
 
                 
@@ -151,10 +151,10 @@
                         </StackPanel>
                     </Button>
 
-                    <Button Content="Handeln" Command="{Binding AddResourcesCommand}" Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="12,4" Margin="0,0,4,0"/>
+                    <Button Content="Handeln" Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="12,4" Margin="0,0,4,0"/>
                 </StackPanel>
 
-                <Button Grid.Column="2" Content="Zug beenden" Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="12,4" Margin="0,0,4,0"/>
+                <Button Grid.Column="2" Content="Zug beenden" Command="{Binding EndTurnCommand}" Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="12,4" Margin="0,0,4,0"/>
             </Grid>
         </Border>
     </Grid>

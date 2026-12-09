@@ -1,11 +1,12 @@
 ﻿using Catan.Core.Enums;
 using Catan.Core.Logic;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Diagnostics;
 
 namespace Catan.Wpf.ViewModels
 {
-    public partial class GameViewModel
+    public partial class GameViewModel : ObservableObject
     {
         public GameEngine GameEngine { get; set; }
 
@@ -16,19 +17,38 @@ namespace Catan.Wpf.ViewModels
         public List<PlayerCardViewModel> Players { get;} = [];
         public List<HexTileViewModel> Tiles { get;} = [];
 
+        [ObservableProperty]
+        private int currentNumberDiceOne;
+        [ObservableProperty]
+        private int currentNumberDiceTwo;
+
+        [ObservableProperty]
+        private GamePhase currentPhase;
+
+
         public GameViewModel(GameEngine gameEngine)
         {
             GameEngine = gameEngine;
             ResourceSupply = new ResourceSupplyViewModel(GameEngine.ResourceSupply);
 
-            GameEngine.StateChanged += RefreshResourceSupplyAndPlayerCards;
+            GameEngine.ResourcesChanged += RefreshResourceSupplyAndPlayerCards;
+            GameEngine.DiceRolled += RefreshDiceNumber;
+            GameEngine.PhaseChanged += OnPhaseChanged;
+
+            currentPhase = GameEngine.CurrentPhase;
+
             UpdatePlayerCount();
             CreateBoard();
         }
 
+        /// <summary>
+        /// Es werden zu Beginn des Spiels alle PlayerCards anlegt
+        /// welche den Namen, Siegespunkte, Resourcen und verbleibende
+        /// Spielsteine darstellt
+        /// </summary>
         private void UpdatePlayerCount()
         {
-            foreach (var player in GameEngine.Players.Values)
+            foreach (var player in GameEngine.Players)
             {
                 Players.Add(new PlayerCardViewModel(player));
             }
@@ -36,6 +56,10 @@ namespace Catan.Wpf.ViewModels
             DisplayPlayers();
         }
 
+        /// <summary>
+        /// Erstellt das Spielfeld in der UI aus den einzelnen
+        /// Tiles aus der GameEngine
+        /// </summary>
         private void CreateBoard()
         {
             foreach (var tile in GameEngine.Tiles)
@@ -44,18 +68,45 @@ namespace Catan.Wpf.ViewModels
             }
         }
 
-        [RelayCommand]
-        private void AddResources()
+        private bool CanRollDice() => GameEngine.CurrentPhase == GamePhase.RollDice;
+
+        /// <summary>
+        /// Es wurde auf den Button Würfeln geklickt. 
+        /// Sofern es erlaubt ist zu würfeln, werden zwei neue Zahlen
+        /// gewürfelt, die Zahlen der Würfel in der UI geupdated
+        /// und allen Spielern die Resourcen ausgegeben
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanRollDice))]
+        private void RollDice()
         {
-            Debug.WriteLine("Ich möchte Ressourcen hinzufügen");
-            for (int i = 0; i < GameEngine.Players.Count; i++)
-            {
-                GameEngine.AddResources(GameEngine.Players[i].Id, ResourceType.Grain, 1);
-                Debug.WriteLine($"{GameEngine.Players[i]}: {GameEngine.Players[i].Resources[ResourceType.Grain]} Grain");
-            }
+            GameEngine.RollDice();
         }
 
-        // Refreshed alle PlayerCardUserControls
+        private bool CanEndTurn() => GameEngine.CurrentPhase == GamePhase.MainTurn;
+        /// <summary>
+        /// Es wurde auf den Button Zug beenden geklickt
+        /// Sofern es erlaubt ist den Zug zu beenden, wird der aktuelle Zug
+        /// beendet und der Spieler ist an der Reihe
+        /// </summary>
+
+        [RelayCommand(CanExecute = nameof(CanEndTurn))]
+        private void EndTurn()
+        {
+            GameEngine.EndTurn();
+        }
+
+        /// <summary>
+        /// Weist den einzelnen Würfeln ihre aktuelle Nummer zu
+        /// </summary>
+        private void RefreshDiceNumber()
+        {
+            CurrentNumberDiceOne = GameEngine.DiceOne;
+            CurrentNumberDiceTwo = GameEngine.DiceTwo;
+        }
+
+        /// <summary>
+        /// Refreshed alle PlayerCardUserControls
+        /// </summary>
         private void RefreshResourceSupplyAndPlayerCards()
         {
             ResourceSupply.Refresh();
@@ -64,6 +115,19 @@ namespace Catan.Wpf.ViewModels
             {
                 player.Refresh();
             }
+        }
+
+        /// <summary>
+        /// Wird aufgerufen, sobald sich die GamePhase ändert
+        /// Aktualisiert CurrentPhase für die UI und informiert die Commands über
+        /// NotifyCanExecuteChanged, damit die Buttons über CanRollDice und CanEndTurn
+        /// neu prüfen, ob sie aktiv sind.
+        /// </summary>
+        private void OnPhaseChanged()
+        {
+            CurrentPhase = GameEngine.CurrentPhase;
+            RollDiceCommand.NotifyCanExecuteChanged();
+            EndTurnCommand.NotifyCanExecuteChanged();
         }
 
         private void DisplayPlayers()

@@ -1,13 +1,9 @@
-﻿using Catan.Core.Enums;
-using Catan.Core.Logic;
+﻿using Catan.Core.Logic;
 using Catan.Core.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Text;
 
 namespace Catan.Wpf.ViewModels
 {
@@ -75,11 +71,11 @@ namespace Catan.Wpf.ViewModels
         [RelayCommand]
         private void StartGame()
         {
-            Dictionary<int, Player> player = new Dictionary<int, Player>();
+            List<Player> player = new List<Player>();
 
             for (int i = 0; i < Players.Count; i++)
             {
-                player.Add(i, new Player(i, Players[i].PlayerName, Players[i].SelectedColor));
+                player.Add(new Player(i, Players[i].PlayerName, Players[i].SelectedColor));
             }
 
             GameEngine gameEngine = new GameEngine(player, SelectedVictoryPoints);
