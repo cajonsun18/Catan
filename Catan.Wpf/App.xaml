@@ -19,5 +19,11 @@
 
         <!-- Spielerfarben -->
         <converter:PlayerColorToBrushConverter x:Key="PlayerColorToBrush"/>
+
+        <!-- Terrainfarben -->
+        <converter:TerrainTypeToBrushConverter x:Key="TerrainTypeToBrush"/>
+
+        <!-- Über die steuert Wpf das Ein-/Ausblenden von Elementen -->
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
     </Application.Resources>
 </Application>

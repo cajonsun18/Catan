@@ -15,6 +15,9 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Der Name PlayerColorToBrush wird in App.xaml festgelegt.
+                         Mit dem Converter kann eine Variable (Enum etc.) an den eine Klasse übergeben werden
+                         und diese gibt dann z.B. eine Farbe zurück, je nachdem welchen Wert die Variable hat -->
                     <Ellipse Width="12" Height="12" Margin="0,0,4,0" Fill="{Binding Color, Converter={StaticResource PlayerColorToBrush}}" d:Fill="Crimson" VerticalAlignment="Center"/>
                     <TextBlock Text="{Binding Name}" d:Text="Max" Margin="0,0,4,0" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
                     <TextBlock Text="Am Zug" Margin="0,0,4,0" FontWeight="SemiBold" Foreground="{StaticResource MutedTextBrush}"/>

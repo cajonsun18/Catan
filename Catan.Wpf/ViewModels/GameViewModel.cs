@@ -1,18 +1,20 @@
 ﻿using Catan.Core.Enums;
 using Catan.Core.Logic;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System.Collections.ObjectModel;
 using System.Diagnostics;
 
 namespace Catan.Wpf.ViewModels
 {
-    public partial class GameViewModel: ObservableObject
+    public partial class GameViewModel
     {
         public GameEngine GameEngine { get; set; }
 
+        // Diese drei dienen als Bindeglied zwischen dem Code aus Catan.Core und Catan.Wpf
+        // Es sollte im Catan.Core kein Wpf Code vorhanden sein, wie z.B. ObservableProperty
+        // Aus diesem Grund wurden die ViewModel Klassen (PlayerCardViewModel etc.)angelegt. 
         public ResourceSupplyViewModel ResourceSupply { get; set; }
-        public ObservableCollection<PlayerCardViewModel> Players { get; set; } = [];
+        public List<PlayerCardViewModel> Players { get;} = [];
+        public List<HexTileViewModel> Tiles { get;} = [];
 
         public GameViewModel(GameEngine gameEngine)
         {
@@ -21,6 +23,7 @@ namespace Catan.Wpf.ViewModels
 
             GameEngine.StateChanged += RefreshResourceSupplyAndPlayerCards;
             UpdatePlayerCount();
+            CreateBoard();
         }
 
         private void UpdatePlayerCount()
@@ -31,6 +34,14 @@ namespace Catan.Wpf.ViewModels
             }
 
             DisplayPlayers();
+        }
+
+        private void CreateBoard()
+        {
+            foreach (var tile in GameEngine.Tiles)
+            {
+                Tiles.Add(new HexTileViewModel(tile));
+            }
         }
 
         [RelayCommand]

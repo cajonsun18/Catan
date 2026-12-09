@@ -11,11 +11,14 @@ namespace Catan.Core.Logic
         public int SelectedVictoryPoints { get; set; }
         public ResourceSupply ResourceSupply { get;}
 
+        public List<HexTile> Tiles { get; }
+
         public GameEngine(Dictionary<int, Player> players, int selectedVictoryPoints)
         {
             Players = players;
             SelectedVictoryPoints = selectedVictoryPoints;
 
+            Tiles = BoardGenerator.GenerateBoard();
             ResourceSupply = new ResourceSupply();
         }
 
