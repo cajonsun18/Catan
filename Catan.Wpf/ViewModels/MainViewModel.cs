@@ -9,7 +9,7 @@ namespace Catan.Wpf.ViewModels
 {
     public partial class MainViewModel : ObservableObject
     {
-        public event Action<GameEngine> GameStarted;
+        public event Action<GameEngine>? GameStarted;
 
 
         public int[] PlayerCounts { get; } = [2, 3, 4];

@@ -30,16 +30,16 @@
 
                 <!-- Aktueller Spieler + aktuelle Phase -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Ellipse Width="12" Height="12" Margin="0,0,4,0" Fill="Crimson" VerticalAlignment="Center"/>
-                    <TextBlock Text="Max ist am Zug"  Margin="0,0,4,0" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
+                    <Ellipse Width="12" Height="12" Margin="0,0,4,0" Fill="{Binding CurrentPlayerColor, Converter={StaticResource PlayerColorToBrush}}" d:Fill="Crimson" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding CurrentPlayerName, StringFormat='{}{0} ist am Zug'}" d:Text="Max ist am Zug" FontWeight="SemiBold" Margin="0,0,4,0" Foreground="{StaticResource PrimaryTextBrush}"/>
                     <TextBlock Text="•"  Margin="0,0,4,0" FontWeight="SemiBold" Foreground="{StaticResource MutedTextBrush}"/>
-                    <TextBlock Text="Hauptphase: Bauen, Handeln oder Zug beenden"  Margin="0,0,4,0" FontWeight="Normal" Foreground="{StaticResource MutedTextBrush}"/>
+                    <TextBlock Text="{Binding CurrentPhaseDescription}" d:Text="Hauptphase: Bauen, Handeln oder Zug beenden"  Margin="0,0,4,0" FontWeight="Normal" Foreground="{StaticResource MutedTextBrush}"/>
                 </StackPanel>
 
                 <!-- Notwendige Siegespunkte + Menübutton -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Background="{StaticResource BarBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="4" Padding="10,4">
-                        <TextBlock Text="Ziel: 10 SP" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
+                        <TextBlock Text="{Binding VictoryPoints, StringFormat='Ziel: {0} SP'}" d:Text="Ziel: 10 SP" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
                     </Border>
                     <Button Content="Menü" Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource MutedTextBrush}" Padding="12,4" Margin="8,0,0,0"/>
                 </StackPanel>

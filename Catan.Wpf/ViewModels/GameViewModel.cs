@@ -17,13 +17,22 @@ namespace Catan.Wpf.ViewModels
         public List<PlayerCardViewModel> Players { get;} = [];
         public List<HexTileViewModel> Tiles { get;} = [];
 
+        public int VictoryPoints { get;}
+
+        [ObservableProperty]
+        private string currentPlayerName;
+
+        [ObservableProperty]
+        private PlayerColor currentPlayerColor;
+
         [ObservableProperty]
         private int currentNumberDiceOne;
         [ObservableProperty]
         private int currentNumberDiceTwo;
 
         [ObservableProperty]
-        private GamePhase currentPhase;
+        private string currentPhaseDescription = string.Empty;
+
 
 
         public GameViewModel(GameEngine gameEngine)
@@ -35,7 +44,10 @@ namespace Catan.Wpf.ViewModels
             GameEngine.DiceRolled += RefreshDiceNumber;
             GameEngine.PhaseChanged += OnPhaseChanged;
 
-            currentPhase = GameEngine.CurrentPhase;
+            CurrentPlayerColor = GameEngine.CurrentPlayer.Color;
+            CurrentPlayerName = GameEngine.CurrentPlayer.Name;
+            SetPhaseDescription();
+            VictoryPoints = GameEngine.VictoryPointsToWin;
 
             UpdatePlayerCount();
             CreateBoard();
@@ -125,9 +137,43 @@ namespace Catan.Wpf.ViewModels
         /// </summary>
         private void OnPhaseChanged()
         {
-            CurrentPhase = GameEngine.CurrentPhase;
+            CurrentPlayerName = GameEngine.CurrentPlayer.Name;
+            CurrentPlayerColor = GameEngine.CurrentPlayer.Color;
+
+            SetPhaseDescription();
             RollDiceCommand.NotifyCanExecuteChanged();
             EndTurnCommand.NotifyCanExecuteChanged();
+        }
+
+        /// <summary>
+        /// Ändert den Beschreibungstext für die jeweilige GamePhase in der UI
+        /// </summary>
+        private void SetPhaseDescription()
+        {
+            switch (GameEngine.CurrentPhase)
+            {
+                case GamePhase.SetupSettlement:
+                    CurrentPhaseDescription = "Gründungsphase: Setze eine Siedlung";
+                    break;
+                case GamePhase.SetupRoad:
+                    CurrentPhaseDescription = "Gründungsphase: Setze eine Straße";
+                    break;
+                case GamePhase.RollDice:
+                    CurrentPhaseDescription = "Zugbeginn: Würfeln";
+                    break;
+                case GamePhase.MainTurn:
+                    CurrentPhaseDescription = "Hauptphase: Bauen, Handeln oder Zug beenden";
+                    break;
+                case GamePhase.MoveRobber:
+                    CurrentPhaseDescription = "Eine 7 wurde gewürfelt: Versetze den Räuber";
+                    break;
+                case GamePhase.GameOver:
+                    CurrentPhaseDescription = "Spiel beendet";
+                    break;
+                default:
+                    CurrentPhaseDescription = string.Empty;
+                    break;
+            }
         }
 
         private void DisplayPlayers()

@@ -9,11 +9,11 @@ namespace Catan.Core.Logic
         public event Action? ResourcesChanged;
         public event Action? DiceRolled;
         public event Action? PhaseChanged;
-        private List<Player> players;
+        private readonly List<Player> players;
         public IReadOnlyList<Player> Players => players;
-        public int SelectedVictoryPoints { get;}
+        public int VictoryPointsToWin { get;}
         public ResourceSupply ResourceSupply { get;}
-        private List<HexTile> tiles;
+        private readonly List<HexTile> tiles;
         // Über die dieses Interface wird verhindert, dass von außen Werte in der Liste geändert
         // werden können. Dies wäre möglich, da List<HexTile> ein Referenztype ist und man über
         // get die referenz bekommt und dadurch selbst bei einer reinen getter Property noch die
@@ -40,7 +40,7 @@ namespace Catan.Core.Logic
         public GameEngine(List<Player> players, int selectedVictoryPoints)
         {
             this.players = players;
-            SelectedVictoryPoints = selectedVictoryPoints;
+            VictoryPointsToWin = selectedVictoryPoints;
 
             tiles = BoardGenerator.GenerateBoard();
             ResourceSupply = new ResourceSupply();
@@ -81,6 +81,13 @@ namespace Catan.Core.Logic
             List<HexTile> matchingTiles = Tiles
                 .Where(tile => tile.Number == rolledNumber && !tile.HasRobber)
                 .ToList();
+
+            // Es wurde eine 7 gewürfelt. Da die Wüste keine Nummer hat,
+            // gibt es auch keine matchingTiles
+            if(matchingTiles.Count == 0)
+            {
+                return;
+            }
 
             foreach (var tile in matchingTiles)
             {
