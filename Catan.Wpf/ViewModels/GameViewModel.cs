@@ -16,6 +16,8 @@ namespace Catan.Wpf.ViewModels
         public ResourceSupplyViewModel ResourceSupply { get; set; }
         public List<PlayerCardViewModel> Players { get;} = [];
         public List<HexTileViewModel> Tiles { get;} = [];
+        public List<VertexViewModel> Vertices { get; } = [];
+        public List<EdgeViewModel> Edges { get; } = [];
 
         public int VictoryPoints { get;}
 
@@ -77,6 +79,16 @@ namespace Catan.Wpf.ViewModels
             foreach (var tile in GameEngine.Tiles)
             {
                 Tiles.Add(new HexTileViewModel(tile));
+            }
+
+            foreach (var vertex in GameEngine.Vertices)
+            {
+                Vertices.Add(new VertexViewModel(vertex));
+            }
+
+            foreach (var edge in GameEngine.Edges)
+            {
+                Edges.Add(new EdgeViewModel(edge));
             }
         }
 

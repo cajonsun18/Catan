@@ -6,28 +6,76 @@
              xmlns:controls="clr-namespace:Catan.Wpf.Controls"
              mc:Ignorable="d">
     <Viewbox Stretch="Uniform">
-        <ItemsControl ItemsSource="{Binding Tiles}">
-            
-            <!-- Standardmäßig legt ein ItemControl alle Elemente in einem vertikalen StackPanel untereiander
-                 Es wird hier durch ein Canvas getauscht, damit die Elemente frei plaziert werden können -->
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <Canvas Width="700" Height="620"/>
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
+        <Grid Width="700" Height="620">
+        
+            <!-- Ebene 1: Hexagons (Tiles) -->
+            <ItemsControl ItemsSource="{Binding Tiles}">
 
-            <ItemsControl.ItemContainerStyle>
-                <Style TargetType="ContentPresenter">
-                    <Setter Property="Canvas.Left" Value="{Binding X}"/>
-                    <Setter Property="Canvas.Top" Value="{Binding Y}"/>
-                </Style>
-            </ItemsControl.ItemContainerStyle>
-            
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <controls:HexTileUserControl/>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+                <!-- Standardmäßig legt ein ItemControl alle Elemente in einem vertikalen StackPanel untereiander
+                     Es wird hier durch ein Canvas getauscht, damit die Elemente frei plaziert werden können -->
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas Width="700" Height="620"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="ContentPresenter">
+                        <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                        <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                    </Style>
+                </ItemsControl.ItemContainerStyle>
+
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <controls:HexTileUserControl/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Ebene 2: Kanten / Straßen (braucht KEIN Canvas.Left/Top, weil Line X1/Y1/X2/Y2 nutzt!) -->
+            <ItemsControl ItemsSource="{Binding Edges}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas Width="700" Height="620"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Line X1="{Binding X1}" Y1="{Binding Y1}"
+                          X2="{Binding X2}" Y2="{Binding Y2}"
+                          Stroke="{Binding Color, Converter={StaticResource PlayerColorToBrush}}"
+                          StrokeThickness="6"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Ebene 3: Ecken / Bauplätze (20x20, deshalb -10 bei X und Y im VertexViewModel) -->
+            <ItemsControl ItemsSource="{Binding Vertices}">
+
+                <!-- Standardmäßig legt ein ItemControl alle Elemente in einem vertikalen StackPanel untereiander
+                     Es wird hier durch ein Canvas getauscht, damit die Elemente frei plaziert werden können -->
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas Width="700" Height="620"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="ContentPresenter">
+                        <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                        <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                    </Style>
+                </ItemsControl.ItemContainerStyle>
+
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Ellipse Width="20" Height="20" Fill="{Binding Color, Converter={StaticResource PlayerColorToBrush}}" Stroke="Black" StrokeThickness="0.5"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
     </Viewbox>
 </UserControl>

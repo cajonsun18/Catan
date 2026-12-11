@@ -20,6 +20,13 @@ namespace Catan.Core.Logic
         // Werte ändern könnte.  
         public IReadOnlyList<HexTile> Tiles => tiles;
 
+        private readonly List<Edge> edges;
+        public IReadOnlyList<Edge> Edges => edges;
+
+        private readonly List<Vertex> vertices;
+        public IReadOnlyList<Vertex> Vertices => vertices;
+
+
         private static  readonly Dictionary<TerrainType, ResourceType> resourceAtTerrain = new Dictionary<TerrainType, ResourceType>
                                                             {
                                                                 { TerrainType.Forest, ResourceType.Wood },
@@ -43,6 +50,10 @@ namespace Catan.Core.Logic
             VictoryPointsToWin = selectedVictoryPoints;
 
             tiles = BoardGenerator.GenerateBoard();
+            (vertices, edges) = BoardGenerator.GenerateVerticesAndEdges(tiles);
+            Debug.WriteLine($"Board generiert: {Tiles.Count} Tiles, {Vertices.Count} Vertices, {Edges.Count} Edges");
+
+
             ResourceSupply = new ResourceSupply();
 
             CurrentPhase = GamePhase.RollDice;
