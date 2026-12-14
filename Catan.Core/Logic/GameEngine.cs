@@ -33,7 +33,7 @@ namespace Catan.Core.Logic
                                                                 { TerrainType.Hills, ResourceType.Brick },
                                                                 { TerrainType.Pasture, ResourceType.Wool },
                                                                 { TerrainType.Fields, ResourceType.Grain },
-                                                                { TerrainType.Mountains, ResourceType.Ore },
+                                                                { TerrainType.Mountains, ResourceType.Ore }
                                                             };
 
         public GamePhase CurrentPhase { get; private set; }
@@ -44,6 +44,8 @@ namespace Catan.Core.Logic
         public int DiceOne { get; private set; }
         public int DiceTwo { get; private set; }
 
+        private readonly Queue<Player> playerOrderSetupPhase = new Queue<Player>();
+
         public GameEngine(List<Player> players, int selectedVictoryPoints)
         {
             this.players = players;
@@ -53,19 +55,132 @@ namespace Catan.Core.Logic
             (vertices, edges) = BoardGenerator.GenerateVerticesAndEdges(tiles);
             Debug.WriteLine($"Board generiert: {Tiles.Count} Tiles, {Vertices.Count} Vertices, {Edges.Count} Edges");
 
-
             ResourceSupply = new ResourceSupply();
 
-            CurrentPhase = GamePhase.RollDice;
+            CurrentPhase = GamePhase.SetupSettlement;
 
             // Random.Shared.Next erstellt eine random number zwischen 0 und dem Players.Count-1
             // Mit ElementAt wird der Spieler an dieser Stelle zurückgegeben
-            //currentPlayer = Players.Values.ElementAt(Random.Shared.Next(Players.Count));
             currentPlayerIndex = Random.Shared.Next(Players.Count);
-            CurrentPlayer = Players[currentPlayerIndex];
+
+            // Erstellen der Reihenfolge, wie die Spieler Siedlungen und Straßen 
+            // am Anfang des Spiels setzen dürfen
+            for (int i = 0; i < Players.Count; i++)
+            {
+                int index = (currentPlayerIndex + i) % Players.Count;
+                playerOrderSetupPhase.Enqueue(Players[index]);
+            }
+
+            int startIndex = (Players.Count + currentPlayerIndex - 1);
+            for (int i = startIndex; i >= currentPlayerIndex; i--)
+            {
+                int index = i % Players.Count;
+                playerOrderSetupPhase.Enqueue(Players[index]);
+            }
+
+            CurrentPlayer = playerOrderSetupPhase.Dequeue();
+
             DiceOne = 0;
             DiceTwo = 0;
         }
+
+        public void HandleVertexSelection(Vertex vertex)
+        {
+            if (CurrentPhase == GamePhase.SetupSettlement && vertex.IsSelectable)
+            {
+                vertex.Owner = CurrentPlayer;
+                vertex.Building = BuildingType.Settlement;
+                CurrentPlayer.RemainingSettlements--;
+                CurrentPlayer.VictoryPoints++;
+
+                // Rohstoffkarten verteilen für zweite Settlement (Siedlung)
+                if(playerOrderSetupPhase.Count < Players.Count)
+                {
+                    foreach (var adjacentTile in vertex.AdjacentTiles)
+                    {
+                        GiveResourceFromTile(adjacentTile, vertex);
+                    }
+                }
+
+                // Macht die Edges (Kanten) um den Vertex (Ecke) herum anklickbar
+                // und sichtbar
+                foreach (var edge in vertex.AdjacentEdges)
+                {
+                    if(edge.Owner == null)
+                    {
+                        edge.IsSelectable = true;
+                    }
+                }
+
+                // Alle Vertices (Ecken) auf dem Feld werden auf nicht mehr klickbar
+                // gesetzt. Dadurch wird die Visibility auch ggf. angepasst
+                foreach (var localVertex in Vertices)
+                {
+                    localVertex.IsSelectable = false;
+                }
+
+                // Ändern der GamePhase auf SetupRoad
+                CurrentPhase = GamePhase.SetupRoad;
+                PhaseChanged?.Invoke();
+                ResourcesChanged?.Invoke();
+            }
+        }
+
+
+        public void HandleEdgeSelection(Edge edge)
+        {
+            if (CurrentPhase == GamePhase.SetupRoad && edge.IsSelectable)
+            {
+                edge.Owner = CurrentPlayer;
+                CurrentPlayer.RemainingRoads--;
+
+                // Alle Edges (Kanten) auf dem Feld werden auf nicht mehr klickbar
+                // gesetzt. Dadurch wird die Visibility auch ggf. angepasst
+                foreach (var localEdge in Edges)
+                {
+                    localEdge.IsSelectable = false;
+                }
+
+                // Überprüft, ob es noch einen Spieler gibt, der eine Siedlung oder
+                // Straße setzen muss
+                if(playerOrderSetupPhase.TryDequeue(out Player? nextPlayer))
+                {
+                    CurrentPlayer = nextPlayer;
+
+                    // Alle freien Vertices (Ecken) auf dem Feld werden auf klickbar
+                    // gesetzt und wieder sichtbar gemacht
+                    foreach (var localVertex in Vertices)
+                    {
+                        if (localVertex.Owner == null)
+                        {
+                            bool isSelectable = true;
+                            foreach (var adjacentVertex in localVertex.AdjacentVertices)
+                            {
+                                if(adjacentVertex.Owner != null)
+                                {
+                                    isSelectable = false;
+                                    break;
+                                }
+                            }
+
+                            localVertex.IsSelectable = isSelectable;
+                        }
+                    }
+
+                    // Ändern der GamePhase auf SetupSettlement
+                    CurrentPhase = GamePhase.SetupSettlement;
+                }
+                else
+                {
+                    CurrentPlayer = Players[currentPlayerIndex];
+                    CurrentPhase = GamePhase.RollDice;
+                }
+
+                PhaseChanged?.Invoke();
+                ResourcesChanged?.Invoke();
+            }
+        }
+
 
         public void RollDice()
         {
@@ -77,7 +192,7 @@ namespace Catan.Core.Logic
                 DiceOne = diceOne;
                 DiceTwo = diceTwo;
 
-                GiveResourcesCards();
+                DistributeResourcesForRoll();
 
                 CurrentPhase = GamePhase.MainTurn;
                 PhaseChanged?.Invoke();
@@ -86,7 +201,7 @@ namespace Catan.Core.Logic
             }
         }
 
-        private void GiveResourcesCards()
+        private void DistributeResourcesForRoll()
         {
             int rolledNumber = DiceOne + DiceTwo;
             List<HexTile> matchingTiles = Tiles
@@ -100,21 +215,46 @@ namespace Catan.Core.Logic
                 return;
             }
 
+            // Läuft über jedes Tile, welches die passende Nummer hat
             foreach (var tile in matchingTiles)
             {
-                ResourceType resource = resourceAtTerrain[tile.Terrain];
-
-                foreach (var player in Players)
+                foreach (var vertex in Vertices)
                 {
-                    if (ResourceSupply.pickResources(resource, 1))
+                    // Überprüft, ob der Vertex (Ecke) das Tile enhält, welches
+                    // die gewürfelte Zahl hat und gibt dem Spieler dessen 
+                    // Settlement (Siedlung) oder City (Stadt) dort steht
+                    // die Rohstoffkarten
+                    if (vertex.AdjacentTiles.Contains(tile))
                     {
-                        player.Resources[resource] += 1;
-                        Debug.WriteLine($"{player.Name}: Hat 1x{resource} bekommen");
+                       GiveResourceFromTile(tile, vertex);
                     }
                 }
             }
 
             ResourcesChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// Gibt dem Spieler, der ein Settlement (Siedlung) oder eine City (Stadt)
+        /// an diesem Feld hat, die jeweiligen Rohstoffkarten
+        /// </summary>
+        /// <param name="tile"></param>
+        /// <param name="vertex"></param>
+        private void GiveResourceFromTile(HexTile tile, Vertex vertex)
+        {
+            if (vertex.Owner == null) return;
+
+            if (resourceAtTerrain.TryGetValue(tile.Terrain, out ResourceType resource))
+            {
+                int amountOfCardsToPick = vertex.Building == BuildingType.Settlement ? 1 :
+                                      vertex.Building == BuildingType.City ? 2 : 0;
+
+                if (ResourceSupply.PickResources(resource, amountOfCardsToPick))
+                {
+                    vertex.Owner.Resources[resource] += amountOfCardsToPick;
+                    Debug.WriteLine($"{vertex.Owner.Name}: Hat {amountOfCardsToPick}x{resource} bekommen");
+                }
+            }
         }
 
         public void EndTurn()

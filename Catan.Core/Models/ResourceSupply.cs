@@ -21,7 +21,7 @@ namespace Catan.Core.Models
             };
         }
 
-        public bool pickResources(ResourceType resource, int amount)
+        public bool PickResources(ResourceType resource, int amount)
         {
             int resourceAmount = resources[resource];
             int newResourceAmount = resourceAmount - amount;
@@ -38,7 +38,7 @@ namespace Catan.Core.Models
             return true;
         }
 
-        public bool insertResources(ResourceType resource, int amount)
+        public bool InsertResources(ResourceType resource, int amount)
         {
             int resourceAmount = resources[resource];
             int newResourceAmount = resourceAmount + amount;

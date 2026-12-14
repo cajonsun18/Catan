@@ -9,13 +9,14 @@ namespace Catan.Core.Models
         public Vertex VertexA { get; }
         public Vertex VertexB { get; }
         public Player? Owner { get; set; } = null;
-        public PlayerColor Color { get; set; }
+        public bool IsSelectable { get; set; }
 
         public Edge(int id, Vertex vertexA, Vertex vertexB)
         {
             Id = id;
             VertexA = vertexA;
             VertexB = vertexB;
+            IsSelectable = false;
         }
     }
 }

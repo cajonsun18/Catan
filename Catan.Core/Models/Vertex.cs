@@ -13,6 +13,7 @@ namespace Catan.Core.Models
         public List<HexTile> AdjacentTiles { get; } = [];
         public List<Vertex> AdjacentVertices { get; } = [];
         public List<Edge> AdjacentEdges { get; } = [];
+        public bool IsSelectable { get; set; }
 
         public Vertex(int id, int gridX, int gridY)
         {
@@ -20,6 +21,7 @@ namespace Catan.Core.Models
             GridX = gridX;
             GridY = gridY;
             Building = BuildingType.None;
+            IsSelectable = true;
         }
     }
 }

@@ -10,7 +10,7 @@ namespace Catan.Wpf.ViewModels
     {
         public GameEngine GameEngine { get; set; }
 
-        // Diese drei dienen als Bindeglied zwischen dem Code aus Catan.Core und Catan.Wpf
+        // Diese fünf dienen als Bindeglied zwischen dem Code aus Catan.Core und Catan.Wpf
         // Es sollte im Catan.Core kein Wpf Code vorhanden sein, wie z.B. ObservableProperty
         // Aus diesem Grund wurden die ViewModel Klassen (PlayerCardViewModel etc.)angelegt. 
         public ResourceSupplyViewModel ResourceSupply { get; set; }
@@ -43,7 +43,7 @@ namespace Catan.Wpf.ViewModels
             ResourceSupply = new ResourceSupplyViewModel(GameEngine.ResourceSupply);
 
             GameEngine.ResourcesChanged += RefreshResourceSupplyAndPlayerCards;
-            GameEngine.DiceRolled += RefreshDiceNumber;
+            GameEngine.DiceRolled += RefreshDiceNumbers;
             GameEngine.PhaseChanged += OnPhaseChanged;
 
             CurrentPlayerColor = GameEngine.CurrentPlayer.Color;
@@ -51,7 +51,7 @@ namespace Catan.Wpf.ViewModels
             SetPhaseDescription();
             VictoryPoints = GameEngine.VictoryPointsToWin;
 
-            UpdatePlayerCount();
+            CreatePlayerCards();
             CreateBoard();
         }
 
@@ -60,19 +60,19 @@ namespace Catan.Wpf.ViewModels
         /// welche den Namen, Siegespunkte, Resourcen und verbleibende
         /// Spielsteine darstellt
         /// </summary>
-        private void UpdatePlayerCount()
+        private void CreatePlayerCards()
         {
             foreach (var player in GameEngine.Players)
             {
                 Players.Add(new PlayerCardViewModel(player));
             }
 
-            DisplayPlayers();
+            LogPlayers();
         }
 
         /// <summary>
         /// Erstellt das Spielfeld in der UI aus den einzelnen
-        /// Tiles aus der GameEngine
+        /// Tiles, Vertices und Edges aus der GameEngine
         /// </summary>
         private void CreateBoard()
         {
@@ -91,6 +91,37 @@ namespace Catan.Wpf.ViewModels
                 Edges.Add(new EdgeViewModel(edge));
             }
         }
+
+        [RelayCommand]
+        private void VertexClicked(VertexViewModel vertexViewModel)
+        {
+            Debug.WriteLine("Ich habe auf ein Vertex geklickt");
+            GameEngine.HandleVertexSelection(vertexViewModel.Vertex);
+        }
+
+        [RelayCommand]
+        private void EdgeClicked(EdgeViewModel edgeViewModel)
+        {
+            Debug.WriteLine("Ich habe auf eine Edge geklickt");
+            GameEngine.HandleEdgeSelection(edgeViewModel.Edge);
+        }
+
+        private void RefreshVertices()
+        {
+            foreach (var vertex in Vertices)
+            {
+                vertex.Refresh();
+            }
+        }
+
+        private void RefreshEdges()
+        {
+            foreach (var edge in Edges)
+            {
+                edge.Refresh();
+            }
+        }
+
 
         private bool CanRollDice() => GameEngine.CurrentPhase == GamePhase.RollDice;
 
@@ -122,7 +153,7 @@ namespace Catan.Wpf.ViewModels
         /// <summary>
         /// Weist den einzelnen Würfeln ihre aktuelle Nummer zu
         /// </summary>
-        private void RefreshDiceNumber()
+        private void RefreshDiceNumbers()
         {
             CurrentNumberDiceOne = GameEngine.DiceOne;
             CurrentNumberDiceTwo = GameEngine.DiceTwo;
@@ -153,6 +184,8 @@ namespace Catan.Wpf.ViewModels
             CurrentPlayerColor = GameEngine.CurrentPlayer.Color;
 
             SetPhaseDescription();
+            RefreshVertices();
+            RefreshEdges();
             RollDiceCommand.NotifyCanExecuteChanged();
             EndTurnCommand.NotifyCanExecuteChanged();
         }
@@ -188,7 +221,7 @@ namespace Catan.Wpf.ViewModels
             }
         }
 
-        private void DisplayPlayers()
+        private void LogPlayers()
         {
             Debug.WriteLine($"--- Spielerliste im GameView ({Players.Count} Einträge) ---");
 

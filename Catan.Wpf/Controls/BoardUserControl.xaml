@@ -42,12 +42,67 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Line X1="{Binding X1}" Y1="{Binding Y1}"
-                          X2="{Binding X2}" Y2="{Binding Y2}"
-                          Stroke="{Binding Color, Converter={StaticResource PlayerColorToBrush}}"
-                          StrokeThickness="6"
-                          StrokeStartLineCap="Round"
-                          StrokeEndLineCap="Round"/>
+                        <Button Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}" Command="{Binding DataContext.EdgeClickedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                            CommandParameter="{Binding}" IsEnabled="{Binding IsSelectable}">
+                            <!-- Durch das ControlTemplate wird nur der Inhalt (in diesem Fall die Linie)
+                                 gezeichnet. Ansonsten hat der Button von sich aus Padding etc. mit -->
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <ContentPresenter/>
+                                </ControlTemplate>
+                            </Button.Template>
+
+                            <Line X1="{Binding X1}" Y1="{Binding Y1}" X2="{Binding X2}" Y2="{Binding Y2}">
+
+                                <!-- 2. Style mit Standardwerten und Trigger für IsSelectable -->
+                                <Line.Style>
+                                    <Style TargetType="Line">
+                                        <!-- Standardwerte (müssen im Style stehen, damit Trigger sie überschreiben können!) -->
+                                        <Setter Property="Stroke" Value="{Binding Color, Converter={StaticResource PlayerColorToBrush}}"/>
+                                        <Setter Property="StrokeThickness" Value="6"/>
+                                        <Setter Property="StrokeStartLineCap" Value="Round"/>
+                                        <Setter Property="StrokeEndLineCap" Value="Round"/>
+
+                                        <Style.Triggers>
+                                            <!-- Wenn dieser Bauplatz wählbar ist -->
+                                            <DataTrigger Binding="{Binding IsSelectable}" Value="True">
+                                                <Setter Property="Cursor" Value="Hand"/>
+                                                <Setter Property="Stroke" Value="Gold"/>
+                                                <Setter Property="StrokeThickness" Value="11"/>
+                                                <Setter Property="Effect">
+                                                    <Setter.Value>
+                                                        <!-- Leichtes Leuchten / Schweben -->
+                                                        <DropShadowEffect Color="Gold" BlurRadius="10" ShadowDepth="0" Opacity="0.9"/>
+                                                    </Setter.Value>
+                                                </Setter>
+
+                                                <!-- Animation starten -->
+                                                <DataTrigger.EnterActions>
+                                                    <BeginStoryboard x:Name="PulseStoryboard">
+                                                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                            <DoubleAnimation Storyboard.TargetProperty="StrokeThickness"
+                                                                    From="6" To="10" Duration="0:0:0.8">
+                                                                <DoubleAnimation.EasingFunction>
+                                                                    <SineEase EasingMode="EaseInOut"/>
+                                                                </DoubleAnimation.EasingFunction>
+                                                            </DoubleAnimation>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </DataTrigger.EnterActions>
+
+                                                <!-- Animation wieder stoppen, wenn IsSelectable auf False geht -->
+                                                <DataTrigger.ExitActions>
+                                                    <StopStoryboard BeginStoryboardName="PulseStoryboard"/>
+                                                </DataTrigger.ExitActions>
+
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Line.Style>
+                            </Line>
+                        </Button>
+
+
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -72,7 +127,81 @@
 
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Ellipse Width="20" Height="20" Fill="{Binding Color, Converter={StaticResource PlayerColorToBrush}}" Stroke="Black" StrokeThickness="0.5"/>
+                        <!-- Hier ist der DataContext nicht mehr das GameViewModel, sondern das jeweilige VertexViewModel Deshalb müssen 2 Dinge passieren:
+                             1. Command nach oben zum GameViewModel zeigen lassen – über RelativeSource (AncestorType=UserControl, denn das BoardUserControl hat das GameViewModel als DataContext).
+                             2. CommandParameter="{Binding}" – ein {Binding} ohne Pfad übergibt einfach den aktuellen DataContext, also genau das angeklickte VertexViewModel!
+                              -->
+
+                        <Button Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}" Command="{Binding DataContext.VertexClickedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                CommandParameter="{Binding}" IsEnabled="{Binding IsSelectable}">
+                            <!-- Durch das ControlTemplate wird nur der Inhalt (in diesem Fall die Ellipse)
+                                 gezeichnet. Ansonsten hat der Button von sich aus Padding etc. mit -->
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <ContentPresenter/>
+                                </ControlTemplate>
+                            </Button.Template>
+
+                            <Ellipse Width="20" Height="20" RenderTransformOrigin="0.5, 0.5">
+
+                                <!-- 1. Basis für die Größen-Animation (Standard = 100%) -->
+                                <Ellipse.RenderTransform>
+                                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                                </Ellipse.RenderTransform>
+
+                                <!-- 2. Style mit Standardwerten und Trigger für IsSelectable -->
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <!-- Standardwerte (müssen im Style stehen, damit Trigger sie überschreiben können!) -->
+                                        <Setter Property="Fill" Value="{Binding Color, Converter={StaticResource PlayerColorToBrush}}"/>
+                                        <Setter Property="Stroke" Value="Black"/>
+                                        <Setter Property="StrokeThickness" Value="0.5"/>
+
+                                        <Style.Triggers>
+                                            <!-- Wenn dieser Bauplatz wählbar ist -->
+                                            <DataTrigger Binding="{Binding IsSelectable}" Value="True">
+                                                <Setter Property="Cursor" Value="Hand"/>
+                                                <Setter Property="Fill" Value="#CCFFF8DC"/>
+                                                <Setter Property="Stroke" Value="Gold"/>
+                                                <Setter Property="StrokeThickness" Value="2"/>
+                                                <Setter Property="Effect">
+                                                    <Setter.Value>
+                                                        <!-- Leichtes Leuchten / Schweben -->
+                                                        <DropShadowEffect Color="Gold" BlurRadius="10" ShadowDepth="0" Opacity="0.9"/>
+                                                    </Setter.Value>
+                                                </Setter>
+
+                                                <!-- Animation starten -->
+                                                <DataTrigger.EnterActions>
+                                                    <BeginStoryboard x:Name="PulseStoryboard">
+                                                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                             From="0.85" To="1.25" Duration="0:0:0.8">
+                                                                <DoubleAnimation.EasingFunction>
+                                                                    <SineEase EasingMode="EaseInOut"/>
+                                                                </DoubleAnimation.EasingFunction>
+                                                            </DoubleAnimation>
+                                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                             From="0.85" To="1.25" Duration="0:0:0.8">
+                                                                <DoubleAnimation.EasingFunction>
+                                                                    <SineEase EasingMode="EaseInOut"/>
+                                                                </DoubleAnimation.EasingFunction>
+                                                            </DoubleAnimation>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </DataTrigger.EnterActions>
+
+                                                <!-- Animation wieder stoppen, wenn IsSelectable auf False geht -->
+                                                <DataTrigger.ExitActions>
+                                                    <StopStoryboard BeginStoryboardName="PulseStoryboard"/>
+                                                </DataTrigger.ExitActions>
+
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                        </Button>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
