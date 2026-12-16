@@ -1,13 +1,19 @@
 ﻿using Catan.Core.Enums;
 using Catan.Core.Logic;
+using Catan.Core.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Numerics;
 
 namespace Catan.Wpf.ViewModels
 {
     public partial class GameViewModel : ObservableObject
     {
+        public event Action? GameEnded;
+        public event Action<GameEngine>? GameRestarted;
+
         public GameEngine GameEngine { get; set; }
 
         // Diese fünf dienen als Bindeglied zwischen dem Code aus Catan.Core und Catan.Wpf
@@ -18,6 +24,7 @@ namespace Catan.Wpf.ViewModels
         public List<HexTileViewModel> Tiles { get;} = [];
         public List<VertexViewModel> Vertices { get; } = [];
         public List<EdgeViewModel> Edges { get; } = [];
+        public ObservableCollection<GameOverPlayerViewModel> RankPlayers { get; } = [];
 
         public int VictoryPoints { get;}
 
@@ -34,6 +41,12 @@ namespace Catan.Wpf.ViewModels
 
         [ObservableProperty]
         private string currentPhaseDescription = string.Empty;
+
+        [ObservableProperty]
+        private bool isGameOver;
+
+        [ObservableProperty]
+        private string winnerName;
 
 
 
@@ -197,6 +210,23 @@ namespace Catan.Wpf.ViewModels
             GameEngine.EndTurn();
         }
 
+        [RelayCommand]
+        private void MainMenu()
+        {
+            GameEnded?.Invoke();
+        }
+
+        [RelayCommand]
+        private void RestartGame()
+        {
+            List<Player> freshPlayers = GameEngine.Players
+                                        .Select(p => new Player(p.Id, p.Name, p.Color))
+                                        .ToList();
+
+            GameEngine newEngine = new GameEngine(freshPlayers, GameEngine.VictoryPointsToWin);
+            GameRestarted?.Invoke(newEngine);
+        }
+
         /// <summary>
         /// Weist den einzelnen Würfeln ihre aktuelle Nummer zu
         /// </summary>
@@ -238,6 +268,11 @@ namespace Catan.Wpf.ViewModels
             RefreshBuildCommands();
             RollDiceCommand.NotifyCanExecuteChanged();
             EndTurnCommand.NotifyCanExecuteChanged();
+
+            if(GameEngine.CurrentPhase == GamePhase.GameOver)
+            {
+                CreateGameOverPlayerCards();
+            }
         }
 
         /// <summary>
@@ -269,6 +304,23 @@ namespace Catan.Wpf.ViewModels
                     CurrentPhaseDescription = string.Empty;
                     break;
             }
+        }
+
+        /// <summary>
+        /// Wenn ein Spieler die VictoryPointsToWin erreicht oder übertroffen hat
+        /// werden alle GameOverPlayerViewModels erstellt.
+        /// </summary>
+        private void CreateGameOverPlayerCards()
+        {
+            List<Player> playerInOrder = GameEngine.Players.OrderByDescending(player => player.VictoryPoints).ToList();
+
+            for (int i = 0; i < playerInOrder.Count; i++)
+            {
+                RankPlayers.Add(new GameOverPlayerViewModel(i+1, playerInOrder[i]));
+            }
+
+            WinnerName = GameEngine.Winner.Name;
+            IsGameOver = true;
         }
 
         private void LogPlayers()

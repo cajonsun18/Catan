@@ -1,0 +1,68 @@
+﻿<UserControl x:Class="Catan.Wpf.Controls.GameOverUserControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:controls="clr-namespace:Catan.Wpf.Controls"
+             mc:Ignorable="d"
+             d:DesignWidth="320"
+             MinWidth="340" MaxWidth="550">
+    <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="#F59E0B" BorderThickness="2" CornerRadius="6" Margin="0,0,0,8">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Obere Textanzeige -->
+            <!-- Gibt folgendes an:
+            - Welcher Spieler gewonnen hat
+            - Wie viele Siegespunkte notwendig waren, um zu gewinnen -->
+            <Border Grid.Row="0" Background="{StaticResource AppBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" Padding="16,12">
+
+                <!-- Aktueller Spieler + aktuelle Phase -->
+                <StackPanel Grid.Column="0" Orientation="Vertical" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding WinnerName, StringFormat='{}{0} hat gewonnen!'}" d:Text="Max hat gewonnen!" TextAlignment="Center" FontWeight="Bold" FontSize="24" Margin="0,0,4,0" Foreground="{StaticResource PrimaryTextBrush}"/>
+                    <TextBlock Text="{Binding VictoryPoints, StringFormat='{}{0} Siegpunkte erreicht!'}" d:Text="10 Siegpunkte erreicht" TextAlignment="Center" FontWeight="Normal" FontSize="15" Margin="0,0,4,0" Foreground="{StaticResource MutedTextBrush}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Mittlere Spieleranzeige -->
+            <!-- Gibt die einzelnen Spieler folgenden Punkten an:
+                 - Rank
+                 - Spielerfarbe
+                 - Name
+                 - Siegespunkte -->
+            <Border Grid.Row="1" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="4,0,0,0" MinHeight="340">
+                <StackPanel Orientation="Vertical">
+                    <!-- Über das ItemControl werden so viele GameOverPlayerUserControl erzeugt, 
+                    wie Elemente in RankPlayers gibt. Diese werden untereinander angeordnet-->
+                    <ItemsControl ItemsSource="{Binding RankPlayers}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <controls:GameOverPlayerUserControl/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    </StackPanel>
+            </Border>
+
+            <!-- Untere Button -->
+            <!-- Gibt folgendes an:
+            - Hauptmenü Button
+            - Nochmal Button -->
+            <Border Grid.Row="2" Background="{StaticResource AppBackgroundBrush}" BorderBrush="{StaticResource BorderLineBrush}" BorderThickness="1" Padding="16,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <!-- Aktueller Spieler + aktuelle Phase -->
+                    <Button Grid.Column="0" Content="Hauptmenü" Command="{Binding MainMenuCommand}" HorizontalAlignment="Stretch" Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="12,10" Margin="0,0,6,0" FontSize="15"/>
+                    <Button Grid.Column="1" Content="Nochmal" Command="{Binding RestartGameCommand}" HorizontalAlignment="Stretch" Background="#2563EB" Foreground="{StaticResource PrimaryTextBrush}" Padding="12,10" Margin="6,0,0,0" FontSize="15"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

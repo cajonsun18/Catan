@@ -1,6 +1,7 @@
 ﻿using Catan.Core.Enums;
 using Catan.Core.Models;
 using System.Diagnostics;
+using System.Reflection;
 
 namespace Catan.Core.Logic
 {
@@ -13,6 +14,7 @@ namespace Catan.Core.Logic
         public event Action? PhaseChanged;
         private readonly List<Player> players;
         public IReadOnlyList<Player> Players => players;
+        public Player Winner { get; private set; }
         public int VictoryPointsToWin { get;}
         public ResourceSupply ResourceSupply { get;}
         private readonly List<HexTile> tiles;
@@ -176,6 +178,8 @@ namespace Catan.Core.Logic
 
             VerticesUpdated?.Invoke();
             ResourcesChanged?.Invoke();
+
+            CheckForEnoughVictoryPointsToWin();
         }
 
         /// <summary>
@@ -209,6 +213,8 @@ namespace Catan.Core.Logic
 
             VerticesUpdated?.Invoke();
             ResourcesChanged?.Invoke();
+
+            CheckForEnoughVictoryPointsToWin();
         }
 
         /// <summary>
@@ -655,6 +661,18 @@ namespace Catan.Core.Logic
             CurrentPlayer = Players[currentPlayerIndex];
             CurrentPhase = GamePhase.RollDice;
             PhaseChanged?.Invoke();
+        }
+
+        private void CheckForEnoughVictoryPointsToWin()
+        {
+            if(CurrentPlayer.VictoryPoints >= VictoryPointsToWin)
+            {
+                CurrentPhase = GamePhase.GameOver;
+                Winner = CurrentPlayer;
+                PhaseChanged?.Invoke();
+
+                Debug.WriteLine($"{CurrentPlayer.Name} hat gewonnen");
+            }
         }
     }
 }

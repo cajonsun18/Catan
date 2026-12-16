@@ -157,5 +157,15 @@
                 <Button Grid.Column="2" Content="Zug beenden" Command="{Binding EndTurnCommand}" Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="12,4" Margin="0,0,4,0"/>
             </Grid>
         </Border>
+
+        <Grid Grid.RowSpan="3" Background="#99000000" Visibility="{Binding IsGameOver, Converter={StaticResource BoolToVisibility}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="3*"/>
+            </Grid.ColumnDefinitions>
+
+            <controls:GameOverUserControl Grid.Column="1" VerticalAlignment="Center"/>
+        </Grid>
     </Grid>
 </Window>

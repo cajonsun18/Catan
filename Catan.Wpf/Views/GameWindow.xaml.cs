@@ -1,14 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Catan.Core.Logic;
+using Catan.Wpf.ViewModels;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace Catan.Wpf.Views
 {
@@ -17,9 +9,33 @@ namespace Catan.Wpf.Views
     /// </summary>
     public partial class GameWindow : Window
     {
-        public GameWindow()
+        public GameWindow(GameViewModel gameViewModel)
         {
             InitializeComponent();
+
+            DataContext = gameViewModel;
+            gameViewModel.GameEnded += StartMainWindow;
+            gameViewModel.GameRestarted += RestartGameWindow;
+        }
+
+        private void StartMainWindow()
+        {
+            // Hier muss der DataContext nicht extra gesetzt werden,
+            // weil dieser über das MainWindow.xaml selbst gesetzt wird
+            MainWindow mainwindow = new MainWindow();
+            mainwindow.Show();
+
+            this.Close();
+        }
+
+        private void RestartGameWindow(GameEngine newEngine)
+        {
+            GameViewModel gameViewModel = new GameViewModel(newEngine);
+            GameWindow gameWindow = new GameWindow(gameViewModel);
+            gameWindow.Show();
+
+            this.Close();
+
         }
     }
 }
