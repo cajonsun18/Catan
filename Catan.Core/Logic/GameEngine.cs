@@ -8,6 +8,8 @@ namespace Catan.Core.Logic
     {
         public event Action? ResourcesChanged;
         public event Action? DiceRolled;
+        public event Action? EdgesUpdated;
+        public event Action? VerticesUpdated;
         public event Action? PhaseChanged;
         private readonly List<Player> players;
         public IReadOnlyList<Player> Players => players;
@@ -86,101 +88,179 @@ namespace Catan.Core.Logic
 
         public void HandleVertexSelection(Vertex vertex)
         {
-            if (CurrentPhase == GamePhase.SetupSettlement && vertex.IsSelectable)
+            if (!vertex.IsSelectable)
             {
-                vertex.Owner = CurrentPlayer;
-                vertex.Building = BuildingType.Settlement;
-                CurrentPlayer.RemainingSettlements--;
-                CurrentPlayer.VictoryPoints++;
+                return;
+            }
 
-                // Rohstoffkarten verteilen für zweite Settlement (Siedlung)
-                if(playerOrderSetupPhase.Count < Players.Count)
+            if (CurrentPhase == GamePhase.SetupSettlement)
+            {
+                PlaceSetupBuilding(vertex);
+            }
+            else if (CurrentPhase == GamePhase.MainTurn)
+            {
+                BuildBuilding(vertex);
+            }
+        }
+
+        private void PlaceSetupBuilding(Vertex vertex)
+        {
+            vertex.Owner = CurrentPlayer;
+            vertex.Building = BuildingType.Settlement;
+            CurrentPlayer.RemainingSettlements--;
+            CurrentPlayer.VictoryPoints++;
+
+            // Rohstoffkarten verteilen für zweite Settlement (Siedlung)
+            if (playerOrderSetupPhase.Count < Players.Count)
+            {
+                foreach (var adjacentTile in vertex.AdjacentTiles)
                 {
-                    foreach (var adjacentTile in vertex.AdjacentTiles)
-                    {
-                        GiveResourceFromTile(adjacentTile, vertex);
-                    }
+                    GiveResourceFromTile(adjacentTile, vertex);
                 }
+            }
 
-                // Macht die Edges (Kanten) um den Vertex (Ecke) herum anklickbar
-                // und sichtbar
-                foreach (var edge in vertex.AdjacentEdges)
+            // Macht die Edges (Kanten) um den Vertex (Ecke) herum anklickbar
+            // und sichtbar
+            foreach (var edge in vertex.AdjacentEdges)
+            {
+                if (edge.Owner == null)
                 {
-                    if(edge.Owner == null)
-                    {
-                        edge.IsSelectable = true;
-                    }
+                    edge.IsSelectable = true;
                 }
+            }
 
-                // Alle Vertices (Ecken) auf dem Feld werden auf nicht mehr klickbar
-                // gesetzt. Dadurch wird die Visibility auch ggf. angepasst
-                foreach (var localVertex in Vertices)
-                {
-                    localVertex.IsSelectable = false;
-                }
+            DisableVertexSelection();
 
-                // Ändern der GamePhase auf SetupRoad
-                CurrentPhase = GamePhase.SetupRoad;
-                PhaseChanged?.Invoke();
-                ResourcesChanged?.Invoke();
+            // Ändern der GamePhase auf SetupRoad
+            CurrentPhase = GamePhase.SetupRoad;
+            PhaseChanged?.Invoke();
+            ResourcesChanged?.Invoke();
+        }
+
+        private void BuildBuilding(Vertex vertex)
+        {
+
+        }
+
+        /// <summary>
+        /// Alle Vertex (Ecken) auf dem Feld werden auf nicht mehr klickbar
+        /// gesetzt. Dadurch wird die Visibility auch ggf. angepasst
+        /// </summary>
+        private void DisableVertexSelection()
+        {
+            foreach (var vertex in Vertices)
+            {
+                vertex.IsSelectable = false;
             }
         }
 
 
         public void HandleEdgeSelection(Edge edge)
         {
-            if (CurrentPhase == GamePhase.SetupRoad && edge.IsSelectable)
+            if (!edge.IsSelectable)
             {
-                edge.Owner = CurrentPlayer;
-                CurrentPlayer.RemainingRoads--;
+                return;
+            }
 
-                // Alle Edges (Kanten) auf dem Feld werden auf nicht mehr klickbar
-                // gesetzt. Dadurch wird die Visibility auch ggf. angepasst
-                foreach (var localEdge in Edges)
-                {
-                    localEdge.IsSelectable = false;
-                }
-
-                // Überprüft, ob es noch einen Spieler gibt, der eine Siedlung oder
-                // Straße setzen muss
-                if(playerOrderSetupPhase.TryDequeue(out Player? nextPlayer))
-                {
-                    CurrentPlayer = nextPlayer;
-
-                    // Alle freien Vertices (Ecken) auf dem Feld werden auf klickbar
-                    // gesetzt und wieder sichtbar gemacht
-                    foreach (var localVertex in Vertices)
-                    {
-                        if (localVertex.Owner == null)
-                        {
-                            bool isSelectable = true;
-                            foreach (var adjacentVertex in localVertex.AdjacentVertices)
-                            {
-                                if(adjacentVertex.Owner != null)
-                                {
-                                    isSelectable = false;
-                                    break;
-                                }
-                            }
-
-                            localVertex.IsSelectable = isSelectable;
-                        }
-                    }
-
-                    // Ändern der GamePhase auf SetupSettlement
-                    CurrentPhase = GamePhase.SetupSettlement;
-                }
-                else
-                {
-                    CurrentPlayer = Players[currentPlayerIndex];
-                    CurrentPhase = GamePhase.RollDice;
-                }
-
-                PhaseChanged?.Invoke();
-                ResourcesChanged?.Invoke();
+            if (CurrentPhase == GamePhase.SetupRoad)
+            {
+                PlaceSetupRoad(edge);
+            }
+            else if (CurrentPhase == GamePhase.MainTurn)
+            {
+                BuildRoad(edge);
             }
         }
 
+        /// <summary>
+        /// Baut eine Straße an der angeklickten Edge (Kante)
+        /// Setzt den CurrentPlayer als Owner der Straße
+        /// Reduziert die remainingRoads um 1
+        /// </summary>
+        /// <param name="edge"></param>
+        private void PlaceSetupRoad(Edge edge)
+        {
+            edge.Owner = CurrentPlayer;
+            CurrentPlayer.RemainingRoads--;
+
+            DisableEdgeSelection();
+
+            // Überprüft, ob es noch einen Spieler gibt, der eine Siedlung oder
+            // Straße setzen muss
+            if (playerOrderSetupPhase.TryDequeue(out Player? nextPlayer))
+            {
+                CurrentPlayer = nextPlayer;
+
+                // Alle freien Vertices (Ecken) auf dem Feld werden auf klickbar
+                // gesetzt und wieder sichtbar gemacht
+                foreach (var localVertex in Vertices)
+                {
+                    if (localVertex.Owner == null)
+                    {
+                        bool isSelectable = true;
+                        foreach (var adjacentVertex in localVertex.AdjacentVertices)
+                        {
+                            if (adjacentVertex.Owner != null)
+                            {
+                                isSelectable = false;
+                                break;
+                            }
+                        }
+
+                        localVertex.IsSelectable = isSelectable;
+                    }
+                }
+
+                // Ändern der GamePhase auf SetupSettlement
+                CurrentPhase = GamePhase.SetupSettlement;
+            }
+            else
+            {
+                CurrentPlayer = Players[currentPlayerIndex];
+                CurrentPhase = GamePhase.RollDice;
+            }
+
+            PhaseChanged?.Invoke();
+            ResourcesChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// Baut eine Straße an der angeklickten Edge (Kante)
+        /// Setzt den CurrentPlayer als Owner der Straße
+        /// Reduziert die remainingRoads um 1
+        /// Zieht die Rohstoffe 1xWood und 1xBrick vom CurrentPlayer ab
+        /// Fügt diese Rohstoffe der Bank wieder hinzu
+        /// </summary>
+        /// <param name="edge"></param>
+        private void BuildRoad(Edge edge)
+        {
+            if (!CanBuildRoad()) return;
+
+            edge.Owner = CurrentPlayer;
+            CurrentPlayer.RemainingRoads--;
+
+            CurrentPlayer.Resources[ResourceType.Wood]--;
+            CurrentPlayer.Resources[ResourceType.Brick]--;
+            ResourceSupply.InsertResources(ResourceType.Wood, 1);
+            ResourceSupply.InsertResources(ResourceType.Brick, 1);
+
+            DisableEdgeSelection();
+
+            EdgesUpdated?.Invoke();
+            ResourcesChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// Alle Edges (Kanten) auf dem Feld werden auf nicht mehr klickbar
+        /// gesetzt. Dadurch wird die Visibility auch ggf. angepasst
+        /// </summary>
+        private void DisableEdgeSelection()
+        {
+            foreach (var edge in Edges)
+            {
+                edge.IsSelectable = false;
+            }
+        }
 
         public void RollDice()
         {
@@ -195,8 +275,8 @@ namespace Catan.Core.Logic
                 DistributeResourcesForRoll();
 
                 CurrentPhase = GamePhase.MainTurn;
-                PhaseChanged?.Invoke();
 
+                PhaseChanged?.Invoke();
                 DiceRolled?.Invoke();
             }
         }
@@ -257,6 +337,100 @@ namespace Catan.Core.Logic
             }
         }
 
+        public bool CanBuildRoad()
+        {
+            if (CurrentPhase != GamePhase.MainTurn) return false;
+            if (CurrentPlayer.RemainingRoads <= 0) return false;
+            if (CurrentPlayer.Resources[ResourceType.Wood] < 1 || 
+                CurrentPlayer.Resources[ResourceType.Brick] < 1) return false;
+
+            return GetSelectableEdgesForCurrentPlayer().Count > 0;
+        }
+
+        public List<Edge> GetSelectableEdgesForCurrentPlayer()
+        {
+            List<Edge> selectableEdges = new List<Edge>();
+
+            // Für jede Edge (Kante) wird überprüft, ob dort eine Straße
+            // von dem CurrentPlayer gesetzt werden darf
+            foreach (var edge in edges)
+            {
+                // Edge wurde bereits bebaut
+                if (edge.Owner != null)
+                {
+                    continue;
+                }
+
+                // Überprüfung, ob diese Edge bebaut werden darf
+                if (IsVertexConnectedToPlayer(edge.VertexA) ||
+                    IsVertexConnectedToPlayer(edge.VertexB))
+                {
+                    selectableEdges.Add(edge);
+                } 
+            }
+
+            return selectableEdges;
+        }
+
+        private bool IsVertexConnectedToPlayer(Vertex vertex)
+        {
+            // Eine freie Kante ist für den CurrentPlayer genau dann baubar,
+            // wenn mindestens eine ihrere beiden Ecken (edge.VertexA oder
+            // edge.VertexB) mit dem eigenen Netz verbunden ist
+
+            // Die erste Bedingungen ist: Wenn ein Vertex (Ecke),
+            // der an der Edge (Kante) angrenzt:
+            // 1. eine eigene Siedlung hat
+            if (vertex.Owner == CurrentPlayer)
+            {
+                return true;
+            }
+
+            // Oder 
+            // 2. keine Siedlung/Stadt hat
+            if (vertex.Owner == null)
+            {
+                // Eine Edge (Kante), die an dem Vertex (Ecke) angrenzt
+                // 3. dem CurrentPlayer gehört
+                foreach (var adjEdge in vertex.AdjacentEdges)
+                {
+                    if (adjEdge.Owner == CurrentPlayer)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Zeigt die Edges (Kanten), an denen Straßen gesetzt werden können
+        /// visuell dar
+        /// </summary>
+        public void ShowSelectableRoads()
+        {
+            if (!CanBuildRoad())
+            {
+                return;
+            }
+
+            DisableVertexSelection();
+
+            List<Edge> selectableEdges = GetSelectableEdgesForCurrentPlayer();
+            foreach (var edge in selectableEdges)
+            {
+                edge.IsSelectable = true;
+            }
+
+            EdgesUpdated?.Invoke();
+            VerticesUpdated?.Invoke();
+        }
+
+
+        /// <summary>
+        /// Beendet den Zug des CurrentPlayers
+        /// </summary>
         public void EndTurn()
         {
             if(CurrentPhase != GamePhase.MainTurn)
@@ -264,6 +438,8 @@ namespace Catan.Core.Logic
                 return; 
             }
 
+            DisableEdgeSelection();
+            DisableVertexSelection();
             currentPlayerIndex = (currentPlayerIndex + 1) % Players.Count;
             CurrentPlayer = Players[currentPlayerIndex];
             CurrentPhase = GamePhase.RollDice;

@@ -103,7 +103,7 @@
                 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment ="Center">
 
-                    <Button Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="10,4" Margin="0,0,4,0">
+                    <Button Command="{Binding BuildRoadCommand}" Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="10,4" Margin="0,0,4,0">
                         <StackPanel Orientation="Vertical" VerticalAlignment="Center">
                             <TextBlock Text="Straße" TextAlignment="Center" FontWeight="SemiBold"/>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">

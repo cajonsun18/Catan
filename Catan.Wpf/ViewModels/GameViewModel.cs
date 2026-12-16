@@ -44,6 +44,7 @@ namespace Catan.Wpf.ViewModels
 
             GameEngine.ResourcesChanged += RefreshResourceSupplyAndPlayerCards;
             GameEngine.DiceRolled += RefreshDiceNumbers;
+            GameEngine.EdgesUpdated += RefreshEdges;
             GameEngine.PhaseChanged += OnPhaseChanged;
 
             CurrentPlayerColor = GameEngine.CurrentPlayer.Color;
@@ -122,6 +123,14 @@ namespace Catan.Wpf.ViewModels
             }
         }
 
+        private void RefreshBuildCommands()
+        {
+            BuildRoadCommand.NotifyCanExecuteChanged();
+            // später einfach ergänzen:
+            // BuildSettlementCommand.NotifyCanExecuteChanged();
+            // BuildCityCommand.NotifyCanExecuteChanged();
+        }
+
 
         private bool CanRollDice() => GameEngine.CurrentPhase == GamePhase.RollDice;
 
@@ -136,6 +145,20 @@ namespace Catan.Wpf.ViewModels
         {
             GameEngine.RollDice();
         }
+
+
+        private bool CanBuildRoad() => GameEngine.CanBuildRoad();
+        /// <summary>
+        /// Es wurde auf den Button Straße geklickt. 
+        /// Sofern eine Straße gesetzt werden darf, werden alle
+        /// möglichen Bauplätze visuell angezeigt
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanBuildRoad))]
+        private void BuildRoad()
+        {
+            GameEngine.ShowSelectableRoads();
+        }
+
 
         private bool CanEndTurn() => GameEngine.CurrentPhase == GamePhase.MainTurn;
         /// <summary>
@@ -170,6 +193,8 @@ namespace Catan.Wpf.ViewModels
             {
                 player.Refresh();
             }
+
+            RefreshBuildCommands();
         }
 
         /// <summary>
@@ -186,6 +211,7 @@ namespace Catan.Wpf.ViewModels
             SetPhaseDescription();
             RefreshVertices();
             RefreshEdges();
+            RefreshBuildCommands();
             RollDiceCommand.NotifyCanExecuteChanged();
             EndTurnCommand.NotifyCanExecuteChanged();
         }
