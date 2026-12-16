@@ -117,7 +117,7 @@
                         </StackPanel>
                     </Button>
 
-                    <Button Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="10,4" Margin="0,0,4,0">
+                    <Button Command="{Binding BuildSettlementCommand}" Background="{StaticResource BarBackgroundBrush}" Foreground="{StaticResource PrimaryTextBrush}" Padding="10,4" Margin="0,0,4,0">
                         <StackPanel Orientation="Vertical" VerticalAlignment="Center">
                             <TextBlock Text="Siedlung" TextAlignment="Center" FontWeight="SemiBold"/>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">

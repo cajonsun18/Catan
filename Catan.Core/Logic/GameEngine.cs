@@ -137,9 +137,38 @@ namespace Catan.Core.Logic
             ResourcesChanged?.Invoke();
         }
 
+        /// <summary>
+        /// Baut eine Siedlung an dem angeklickten Vertex (Ecke)
+        /// Setzt den CurrentPlayer als Owner der Sieldung
+        /// Setzt Building auf BuildingType.Settlement
+        /// Reduziert die remainingSettlements um 1
+        /// Erhöht die VictoryPoints um 1
+        /// Zieht die Rohstoffe 1xWood, 1xBrick, 1xWool und 1xGrain vom CurrentPlayer ab
+        /// Fügt diese Rohstoffe der Bank wieder hinzu
+        /// </summary>
+        /// <param name="vertex"></param>
         private void BuildBuilding(Vertex vertex)
         {
+            if (!CanBuildSettlement() || vertex.Building != BuildingType.None) return;
 
+            vertex.Owner = CurrentPlayer;
+            vertex.Building = BuildingType.Settlement;
+            CurrentPlayer.RemainingSettlements--;
+            CurrentPlayer.VictoryPoints++;
+
+            CurrentPlayer.Resources[ResourceType.Wood]--;
+            CurrentPlayer.Resources[ResourceType.Brick]--;
+            CurrentPlayer.Resources[ResourceType.Wool]--;
+            CurrentPlayer.Resources[ResourceType.Grain]--;
+            ResourceSupply.InsertResources(ResourceType.Wood, 1);
+            ResourceSupply.InsertResources(ResourceType.Brick, 1);
+            ResourceSupply.InsertResources(ResourceType.Wool, 1);
+            ResourceSupply.InsertResources(ResourceType.Grain, 1);
+
+            DisableVertexSelection();
+
+            VerticesUpdated?.Invoke();
+            ResourcesChanged?.Invoke();
         }
 
         /// <summary>
@@ -195,20 +224,7 @@ namespace Catan.Core.Logic
                 // gesetzt und wieder sichtbar gemacht
                 foreach (var localVertex in Vertices)
                 {
-                    if (localVertex.Owner == null)
-                    {
-                        bool isSelectable = true;
-                        foreach (var adjacentVertex in localVertex.AdjacentVertices)
-                        {
-                            if (adjacentVertex.Owner != null)
-                            {
-                                isSelectable = false;
-                                break;
-                            }
-                        }
-
-                        localVertex.IsSelectable = isSelectable;
-                    }
+                    localVertex.IsSelectable = IsVertexFreeForSettlement(localVertex);
                 }
 
                 // Ändern der GamePhase auf SetupSettlement
@@ -362,8 +378,8 @@ namespace Catan.Core.Logic
                 }
 
                 // Überprüfung, ob diese Edge bebaut werden darf
-                if (IsVertexConnectedToPlayer(edge.VertexA) ||
-                    IsVertexConnectedToPlayer(edge.VertexB))
+                if (IsEdgeConnectedToRoadNetwork(edge.VertexA) ||
+                    IsEdgeConnectedToRoadNetwork(edge.VertexB))
                 {
                     selectableEdges.Add(edge);
                 } 
@@ -372,7 +388,7 @@ namespace Catan.Core.Logic
             return selectableEdges;
         }
 
-        private bool IsVertexConnectedToPlayer(Vertex vertex)
+        private bool IsEdgeConnectedToRoadNetwork(Vertex vertex)
         {
             // Eine freie Kante ist für den CurrentPlayer genau dann baubar,
             // wenn mindestens eine ihrere beiden Ecken (edge.VertexA oder
@@ -425,6 +441,102 @@ namespace Catan.Core.Logic
 
             EdgesUpdated?.Invoke();
             VerticesUpdated?.Invoke();
+        }
+
+        public bool CanBuildSettlement()
+        {
+            if (CurrentPhase != GamePhase.MainTurn) return false;
+            if (CurrentPlayer.RemainingSettlements <= 0) return false;
+            if (CurrentPlayer.Resources[ResourceType.Wood] < 1 ||
+                CurrentPlayer.Resources[ResourceType.Brick] < 1 ||
+                CurrentPlayer.Resources[ResourceType.Wool] < 1 ||
+                CurrentPlayer.Resources[ResourceType.Grain] < 1) return false;
+
+            return GetSelectableSettlementVertices().Count > 0;
+        }
+
+        public List<Vertex> GetSelectableSettlementVertices()
+        {
+            List<Vertex> selectableVertices = new List<Vertex>();
+
+            // Für jedes Vertex (Ecke) wird überprüft, ob dort eine Siedlung
+            // von dem CurrentPlayer gesetzt werden darf
+            foreach (var vertex in vertices)
+            {
+                // Vertex (Ecke) wurde bereits bebaut
+                if (vertex.Owner != null)
+                {
+                    continue;
+                }
+
+                // Vertex hat keinen Vertex im direkten Nachbarfeld
+                if (IsVertexFreeForSettlement(vertex))
+                {
+                    // Vertex hat in AdjacentEdge mindestens 1 Edge, die vom CurrentPlayer ist
+                    foreach (var adjEdge in vertex.AdjacentEdges)
+                    {
+                        if (adjEdge.Owner == CurrentPlayer)
+                        {
+                            selectableVertices.Add(vertex);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            return selectableVertices;
+        }
+
+
+        /// <summary>
+        /// Determines whether a vertex is available for a building.
+        /// </summary>
+        /// <param name="vertex">The vertex to evaluate.</param>
+        /// <returns><see langword="true"/> when the vertex and all of its adjacent vertices are unoccupied; otherwise, <see
+        /// langword="false"/>.</returns>
+        private bool IsVertexFreeForSettlement(Vertex vertex)
+        {
+            if (vertex.Owner != null)
+            {
+                return false;
+            }
+
+            bool isSelectable = true;
+
+            foreach (var adjacentVertex in vertex.AdjacentVertices)
+            {
+                if (adjacentVertex.Owner != null)
+                {
+                    isSelectable = false;
+                    break;
+                }
+            }
+
+            return isSelectable;
+        }
+
+
+        /// <summary>
+        /// Zeigt die Vertices (Ecken), an denen Siedlungen gesetzt werden können,
+        /// visuell dar
+        /// </summary>
+        public void ShowSelectableSettlements()
+        {
+            if (!CanBuildSettlement())
+            {
+                return;
+            }
+
+            DisableEdgeSelection();
+
+            List<Vertex> selectableVertices = GetSelectableSettlementVertices();
+            foreach (var vertex in selectableVertices)
+            {
+                vertex.IsSelectable = true;
+            }
+
+            VerticesUpdated?.Invoke();
+            EdgesUpdated?.Invoke();
         }
 
 

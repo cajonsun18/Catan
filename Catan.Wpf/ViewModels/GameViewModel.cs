@@ -45,6 +45,7 @@ namespace Catan.Wpf.ViewModels
             GameEngine.ResourcesChanged += RefreshResourceSupplyAndPlayerCards;
             GameEngine.DiceRolled += RefreshDiceNumbers;
             GameEngine.EdgesUpdated += RefreshEdges;
+            GameEngine.VerticesUpdated += RefreshVertices;
             GameEngine.PhaseChanged += OnPhaseChanged;
 
             CurrentPlayerColor = GameEngine.CurrentPlayer.Color;
@@ -126,8 +127,7 @@ namespace Catan.Wpf.ViewModels
         private void RefreshBuildCommands()
         {
             BuildRoadCommand.NotifyCanExecuteChanged();
-            // später einfach ergänzen:
-            // BuildSettlementCommand.NotifyCanExecuteChanged();
+            BuildSettlementCommand.NotifyCanExecuteChanged();
             // BuildCityCommand.NotifyCanExecuteChanged();
         }
 
@@ -157,6 +157,18 @@ namespace Catan.Wpf.ViewModels
         private void BuildRoad()
         {
             GameEngine.ShowSelectableRoads();
+        }
+
+        private bool CanBuildSettlement() => GameEngine.CanBuildSettlement();
+        /// <summary>
+        /// Es wurde auf den Button Siedlung geklickt. 
+        /// Sofern eine Siedlung gesetzt werden darf, werden alle
+        /// möglichen Bauplätze visuell angezeigt
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanBuildSettlement))]
+        private void BuildSettlement()
+        {
+            GameEngine.ShowSelectableSettlements();
         }
 
 
