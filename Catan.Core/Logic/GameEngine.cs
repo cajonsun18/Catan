@@ -99,7 +99,14 @@ namespace Catan.Core.Logic
             }
             else if (CurrentPhase == GamePhase.MainTurn)
             {
-                BuildBuilding(vertex);
+                if(vertex.Building == BuildingType.None)
+                {
+                    BuildSettlement(vertex);
+                }
+                else if (vertex.Building == BuildingType.Settlement)
+                {
+                    BuildCity(vertex);
+                }
             }
         }
 
@@ -147,7 +154,7 @@ namespace Catan.Core.Logic
         /// Fügt diese Rohstoffe der Bank wieder hinzu
         /// </summary>
         /// <param name="vertex"></param>
-        private void BuildBuilding(Vertex vertex)
+        private void BuildSettlement(Vertex vertex)
         {
             if (!CanBuildSettlement() || vertex.Building != BuildingType.None) return;
 
@@ -164,6 +171,39 @@ namespace Catan.Core.Logic
             ResourceSupply.InsertResources(ResourceType.Brick, 1);
             ResourceSupply.InsertResources(ResourceType.Wool, 1);
             ResourceSupply.InsertResources(ResourceType.Grain, 1);
+
+            DisableVertexSelection();
+
+            VerticesUpdated?.Invoke();
+            ResourcesChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// Baut eine City (Stadt) an dem angeklickten Vertex (Ecke)
+        /// Setzt den CurrentPlayer als Owner der City (Stadt)
+        /// Setzt Building auf BuildingType.City
+        /// Reduziert die remainingCities um 1
+        /// Erhöht die remainingSettlements um 1
+        /// Erhöht die VictoryPoints um 1
+        /// Zieht die Rohstoffe 3xOre und 2xGrain vom CurrentPlayer ab
+        /// Fügt diese Rohstoffe der Bank wieder hinzu
+        /// </summary>
+        /// <param name="vertex"></param>
+        private void BuildCity(Vertex vertex)
+        {
+            if (!CanBuildCity() || 
+                vertex.Owner != CurrentPlayer ||
+                vertex.Building != BuildingType.Settlement) return;
+
+            vertex.Building = BuildingType.City;
+            CurrentPlayer.RemainingCities--;
+            CurrentPlayer.RemainingSettlements++;
+            CurrentPlayer.VictoryPoints++;
+
+            CurrentPlayer.Resources[ResourceType.Ore] -= 3;
+            CurrentPlayer.Resources[ResourceType.Grain] -= 2;
+            ResourceSupply.InsertResources(ResourceType.Ore, 3);
+            ResourceSupply.InsertResources(ResourceType.Grain, 2);
 
             DisableVertexSelection();
 
@@ -459,7 +499,7 @@ namespace Catan.Core.Logic
         {
             List<Vertex> selectableVertices = new List<Vertex>();
 
-            // Für jedes Vertex (Ecke) wird überprüft, ob dort eine Siedlung
+            // Für jedes Vertex (Ecke) wird überprüft, ob dort ein Settlement (Siedlung)
             // von dem CurrentPlayer gesetzt werden darf
             foreach (var vertex in vertices)
             {
@@ -517,7 +557,7 @@ namespace Catan.Core.Logic
 
 
         /// <summary>
-        /// Zeigt die Vertices (Ecken), an denen Siedlungen gesetzt werden können,
+        /// Zeigt die Vertices (Ecken), an denen Settlements (Siedlungen) gesetzt werden können,
         /// visuell dar
         /// </summary>
         public void ShowSelectableSettlements()
@@ -528,8 +568,67 @@ namespace Catan.Core.Logic
             }
 
             DisableEdgeSelection();
+            DisableVertexSelection();
 
             List<Vertex> selectableVertices = GetSelectableSettlementVertices();
+            foreach (var vertex in selectableVertices)
+            {
+                vertex.IsSelectable = true;
+            }
+
+            VerticesUpdated?.Invoke();
+            EdgesUpdated?.Invoke();
+        }
+
+        public bool CanBuildCity()
+        {
+            if (CurrentPhase != GamePhase.MainTurn) return false;
+            if (CurrentPlayer.RemainingCities <= 0) return false;
+            if (CurrentPlayer.Resources[ResourceType.Ore] < 3 ||
+                CurrentPlayer.Resources[ResourceType.Grain] < 2) return false;
+
+            return GetSelectableCityVertices().Count > 0;
+        }
+
+        public List<Vertex> GetSelectableCityVertices()
+        {
+            List<Vertex> selectableVertices = new List<Vertex>();
+
+            // Für jedes Vertex (Ecke) wird überprüft, ob dort eine City (Stadt)
+            // von dem CurrentPlayer gesetzt werden darf
+            foreach (var vertex in vertices)
+            {
+                // Vertex (Ecke) gehört nicht dem Spieler
+                if (vertex.Owner != CurrentPlayer)
+                {
+                    continue;
+                }
+
+                // Vertex (Ecke) hat als BuildingType ein Settlement (Siedlung)
+                if(vertex.Building == BuildingType.Settlement)
+                {
+                    selectableVertices.Add(vertex);
+                }
+            }
+
+            return selectableVertices;
+        }
+
+        /// <summary>
+        /// Zeigt die Vertices (Ecken), an denen Cities (Städte) gesetzt werden können,
+        /// visuell dar
+        /// </summary>
+        public void ShowSelectableCities()
+        {
+            if (!CanBuildCity())
+            {
+                return;
+            }
+
+            DisableEdgeSelection();
+            DisableVertexSelection();
+
+            List<Vertex> selectableVertices = GetSelectableCityVertices();
             foreach (var vertex in selectableVertices)
             {
                 vertex.IsSelectable = true;

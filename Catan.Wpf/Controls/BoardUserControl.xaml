@@ -142,65 +142,136 @@
                                 </ControlTemplate>
                             </Button.Template>
 
-                            <Ellipse Width="20" Height="20" RenderTransformOrigin="0.5, 0.5">
+                            <Grid Width="20" Height="20" ClipToBounds="False">
 
-                                <!-- 1. Basis für die Größen-Animation (Standard = 100%) -->
-                                <Ellipse.RenderTransform>
-                                    <ScaleTransform ScaleX="1" ScaleY="1"/>
-                                </Ellipse.RenderTransform>
+                                <!-- 1. Äußerer Leuchtring: nur sichtbar, wenn eine bestehende Siedlung zur Stadt aufgewertet werden kann -->
+                                <Ellipse Width="30" Height="30" Margin="-5" RenderTransformOrigin="0.5, 0.5">
+                                    <Ellipse.RenderTransform>
+                                        <ScaleTransform ScaleX="1" ScaleY="1"/>
+                                    </Ellipse.RenderTransform>
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Setter Property="Fill" Value="#44FFD700"/>
+                                            <Setter Property="Stroke" Value="Gold"/>
+                                            <Setter Property="StrokeThickness" Value="2"/>
+                                            <Setter Property="Effect">
+                                                <Setter.Value>
+                                                    <DropShadowEffect Color="Gold" BlurRadius="10" ShadowDepth="0" Opacity="0.9"/>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding IsSelectable}" Value="True"/>
+                                                        <Condition Binding="{Binding Building}" Value="Settlement"/>
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                    <Setter Property="Cursor" Value="Hand"/>
+                                                    <MultiDataTrigger.EnterActions>
+                                                        <BeginStoryboard x:Name="CityUpgradePulseStoryboard">
+                                                            <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                     From="0.9" To="1.2" Duration="0:0:0.8">
+                                                                    <DoubleAnimation.EasingFunction>
+                                                                        <SineEase EasingMode="EaseInOut"/>
+                                                                    </DoubleAnimation.EasingFunction>
+                                                                </DoubleAnimation>
+                                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                     From="0.9" To="1.2" Duration="0:0:0.8">
+                                                                    <DoubleAnimation.EasingFunction>
+                                                                        <SineEase EasingMode="EaseInOut"/>
+                                                                    </DoubleAnimation.EasingFunction>
+                                                                </DoubleAnimation>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </MultiDataTrigger.EnterActions>
+                                                    <MultiDataTrigger.ExitActions>
+                                                        <StopStoryboard BeginStoryboardName="CityUpgradePulseStoryboard"/>
+                                                    </MultiDataTrigger.ExitActions>
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
 
-                                <!-- 2. Style mit Standardwerten und Trigger für IsSelectable -->
-                                <Ellipse.Style>
-                                    <Style TargetType="Ellipse">
-                                        <!-- Standardwerte (müssen im Style stehen, damit Trigger sie überschreiben können!) -->
-                                        <Setter Property="Fill" Value="{Binding Color, Converter={StaticResource PlayerColorToBrush}}"/>
-                                        <Setter Property="Stroke" Value="Black"/>
-                                        <Setter Property="StrokeThickness" Value="0.5"/>
+                                <!-- 2. Das eigentliche Gebäude / der Bauplatz -->
+                                <Border RenderTransformOrigin="0.5, 0.5">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform ScaleX="1" ScaleY="1"/>
+                                    </Border.RenderTransform>
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <!-- Standardwerte im Style, damit Trigger (z. B. City) sie überschreiben können -->
+                                            <Setter Property="Width" Value="20"/>
+                                            <Setter Property="Height" Value="20"/>
+                                            <Setter Property="CornerRadius" Value="10"/>
+                                            <Setter Property="Background" Value="{Binding Color, Converter={StaticResource PlayerColorToBrush}}"/>
+                                            <Setter Property="BorderBrush" Value="Black"/>
+                                            <Setter Property="BorderThickness" Value="0.5"/>
 
-                                        <Style.Triggers>
-                                            <!-- Wenn dieser Bauplatz wählbar ist -->
-                                            <DataTrigger Binding="{Binding IsSelectable}" Value="True">
-                                                <Setter Property="Cursor" Value="Hand"/>
-                                                <Setter Property="Fill" Value="#CCFFF8DC"/>
-                                                <Setter Property="Stroke" Value="Gold"/>
-                                                <Setter Property="StrokeThickness" Value="2"/>
-                                                <Setter Property="Effect">
-                                                    <Setter.Value>
-                                                        <!-- Leichtes Leuchten / Schweben -->
-                                                        <DropShadowEffect Color="Gold" BlurRadius="10" ShadowDepth="0" Opacity="0.9"/>
-                                                    </Setter.Value>
-                                                </Setter>
+                                            <Style.Triggers>
+                                                <!-- Fall 1: Freier Bauplatz für neue Siedlung -->
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding IsSelectable}" Value="True"/>
+                                                        <Condition Binding="{Binding Building}" Value="None"/>
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Cursor" Value="Hand"/>
+                                                    <Setter Property="Background" Value="#CCFFF8DC"/>
+                                                    <Setter Property="BorderBrush" Value="Gold"/>
+                                                    <Setter Property="BorderThickness" Value="2"/>
+                                                    <Setter Property="Effect">
+                                                        <Setter.Value>
+                                                            <DropShadowEffect Color="Gold" BlurRadius="10" ShadowDepth="0" Opacity="0.9"/>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                    <MultiDataTrigger.EnterActions>
+                                                        <BeginStoryboard x:Name="PulseStoryboard">
+                                                            <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                     From="0.85" To="1.25" Duration="0:0:0.8">
+                                                                    <DoubleAnimation.EasingFunction>
+                                                                        <SineEase EasingMode="EaseInOut"/>
+                                                                    </DoubleAnimation.EasingFunction>
+                                                                </DoubleAnimation>
+                                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                     From="0.85" To="1.25" Duration="0:0:0.8">
+                                                                    <DoubleAnimation.EasingFunction>
+                                                                        <SineEase EasingMode="EaseInOut"/>
+                                                                    </DoubleAnimation.EasingFunction>
+                                                                </DoubleAnimation>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </MultiDataTrigger.EnterActions>
+                                                    <MultiDataTrigger.ExitActions>
+                                                        <StopStoryboard BeginStoryboardName="PulseStoryboard"/>
+                                                    </MultiDataTrigger.ExitActions>
+                                                </MultiDataTrigger>
 
-                                                <!-- Animation starten -->
-                                                <DataTrigger.EnterActions>
-                                                    <BeginStoryboard x:Name="PulseStoryboard">
-                                                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
-                                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
-                                                             From="0.85" To="1.25" Duration="0:0:0.8">
-                                                                <DoubleAnimation.EasingFunction>
-                                                                    <SineEase EasingMode="EaseInOut"/>
-                                                                </DoubleAnimation.EasingFunction>
-                                                            </DoubleAnimation>
-                                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                                                             From="0.85" To="1.25" Duration="0:0:0.8">
-                                                                <DoubleAnimation.EasingFunction>
-                                                                    <SineEase EasingMode="EaseInOut"/>
-                                                                </DoubleAnimation.EasingFunction>
-                                                            </DoubleAnimation>
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </DataTrigger.EnterActions>
+                                                <!-- Fall 2: Bestehende Siedlung kann zur Stadt aufgewertet werden -->
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding IsSelectable}" Value="True"/>
+                                                        <Condition Binding="{Binding Building}" Value="Settlement"/>
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Cursor" Value="Hand"/>
+                                                    <Setter Property="BorderBrush" Value="Gold"/>
+                                                    <Setter Property="BorderThickness" Value="1.5"/>
+                                                </MultiDataTrigger>
 
-                                                <!-- Animation wieder stoppen, wenn IsSelectable auf False geht -->
-                                                <DataTrigger.ExitActions>
-                                                    <StopStoryboard BeginStoryboardName="PulseStoryboard"/>
-                                                </DataTrigger.ExitActions>
-
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Ellipse.Style>
-                            </Ellipse>
+                                                <!-- Fall 3: Gebaute Stadt -->
+                                                <DataTrigger Binding="{Binding Building}" Value="City">
+                                                    <Setter Property="CornerRadius" Value="3"/>
+                                                    <Setter Property="Width" Value="24"/>
+                                                    <Setter Property="Height" Value="24"/>
+                                                    <Setter Property="Margin" Value="-2"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                </Border>
+                            </Grid>
                         </Button>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

@@ -25,6 +25,9 @@ namespace Catan.Wpf.ViewModels
         [NotifyPropertyChangedFor(nameof(IsVisible))]
         private bool isSelectable;
 
+        [ObservableProperty] 
+        private BuildingType building;
+
         // Berechnete Property (braucht kein [ObservableProperty]):
         // WPF wird automatisch über [NotifyPropertyChangedFor] auf hasOwner und isSelectable benachrichtigt.
         public bool IsVisible => HasOwner || IsSelectable;
@@ -37,6 +40,7 @@ namespace Catan.Wpf.ViewModels
             hasOwner = vertex.Owner != null;
             color = vertex.Owner != null ? vertex.Owner.Color : null;
             isSelectable = vertex.IsSelectable;
+            building = vertex.Building;
         }
 
         public void Refresh()
@@ -44,6 +48,7 @@ namespace Catan.Wpf.ViewModels
             IsSelectable = Vertex.IsSelectable;
             HasOwner = Vertex.Owner != null;
             Color = Vertex.Owner?.Color;
+            Building = Vertex.Building;
         }
     }
 }

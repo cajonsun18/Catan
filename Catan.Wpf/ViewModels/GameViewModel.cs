@@ -128,7 +128,7 @@ namespace Catan.Wpf.ViewModels
         {
             BuildRoadCommand.NotifyCanExecuteChanged();
             BuildSettlementCommand.NotifyCanExecuteChanged();
-            // BuildCityCommand.NotifyCanExecuteChanged();
+            BuildCityCommand.NotifyCanExecuteChanged();
         }
 
 
@@ -169,6 +169,18 @@ namespace Catan.Wpf.ViewModels
         private void BuildSettlement()
         {
             GameEngine.ShowSelectableSettlements();
+        }
+
+        private bool CanBuildCity() => GameEngine.CanBuildCity();
+        /// <summary>
+        /// Es wurde auf den Button Stadt geklickt. 
+        /// Sofern eine Stadt gesetzt werden darf, werden alle
+        /// möglichen Bauplätze visuell angezeigt
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanBuildCity))]
+        private void BuildCity()
+        {
+            GameEngine.ShowSelectableCities();
         }
 
 
